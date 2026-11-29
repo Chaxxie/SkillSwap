@@ -18,10 +18,11 @@ test("Resend adapter requires approved sender, protects links, and sends both pu
   const mailer = resendMailer(env);
   assert.equal(mailer.isConfigured!(), true);
   const verification = `https://app.fixture.example/verify-email#token=${"v".repeat(43)}`;
+  const reset = `https://app.fixture.example/reset-password#token=${"r".repeat(43)}`;
   await mailer("studentlag@fixture.example", verification);
   await mailer(
     "studentlag@fixture.example",
-    `https://app.fixture.example/reset-password#token=${"r".repeat(43)}`,
+    reset,
     "password-reset",
   );
   assert.equal(calls[0].url, "https://api.resend.com/emails");
@@ -30,6 +31,14 @@ test("Resend adapter requires approved sender, protects links, and sends both pu
   assert.match(calls[0].body.subject, /Verify/);
   assert.match(calls[1].body.subject, /Reset/);
   assert.ok(calls[0].body.text.includes(verification));
+  assert.ok(calls[0].body.html.includes(`href="${verification}"`));
+  assert.ok(calls[1].body.html.includes(`href="${reset}"`));
+  assert.match(calls[1].body.html, />Reset Password<\/a>/);
+  assert.match(calls[1].body.html, /expires in 15 minutes/);
+  assert.match(calls[1].body.html, /ignore this email/);
+  assert.doesNotMatch(calls[1].body.html, /<(?:img|script)\b/i);
+  assert.ok(calls[1].body.text.includes(reset));
+  assert.match(calls[1].body.text, /expires in 15 minutes/);
   assert.ok(!JSON.stringify(calls[0].body).includes(env.RESEND_API_KEY));
   await assert.rejects(() =>
     mailer(

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { ArrowLeft } from "lucide-react";
+import { PasswordInput } from "@/app/components/PasswordInput";
+import { RecoveryCard, recoveryAction, recoveryAlert, recoveryHint, recoveryInput, recoveryLabel, recoveryLink, recoveryStatus } from "@/app/components/RecoveryCard";
 import { api } from "@/app/lib/api";
 import { Button } from "@/app/components/ui/button";
-import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 
 export default function ResetPasswordPage() {
@@ -26,19 +28,22 @@ export default function ResetPasswordPage() {
     } catch (err: any) { setError(err.message); }
     finally { setBusy(false); }
   }
-  return <main className="min-h-screen flex items-center justify-center bg-blue-50 p-4">
-    <section className="w-full max-w-md space-y-5 rounded-xl border border-blue-100 bg-white p-6 shadow-lg">
-      <h1 className="text-2xl font-bold text-blue-900">Set a new password</h1>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      {message ? <p role="status" className="text-blue-900">{message}</p> : !token ?
-        <p role="alert">Open the full link from your reset email, or request a new link.</p> :
+  return <RecoveryCard title="Set a new password">
+      {error && <p role="alert" className={recoveryAlert}>{error}</p>}
+      {message ? <p role="status" className={recoveryStatus}>{message}</p> : !token ?
+        <p role="alert" className={recoveryAlert}>Open the full link from your reset email, or request a new link.</p> :
         <form className="space-y-4" onSubmit={reset}>
-          <p className="text-sm text-slate-600">Use at least 12 characters and at most 72 UTF-8 bytes. Your previous sign-ins will be revoked.</p>
-          <div className="space-y-2"><Label htmlFor="new-password">New password</Label><Input id="new-password" type="password" autoComplete="new-password" minLength={12} maxLength={72} required value={password} onChange={(event) => setPassword(event.target.value)} /></div>
-          <div className="space-y-2"><Label htmlFor="confirm-password">Confirm new password</Label><Input id="confirm-password" type="password" autoComplete="new-password" minLength={12} maxLength={72} required value={confirm} onChange={(event) => setConfirm(event.target.value)} /></div>
-          <Button className="w-full" type="submit" disabled={busy}>{busy ? "Resetting..." : "Reset password"}</Button>
+          <p className={recoveryHint}>Use at least 12 characters and at most 72 UTF-8 bytes. Your previous sign-ins will be revoked.</p>
+          <div className="space-y-2">
+            <Label htmlFor="new-password" className={recoveryLabel}>New password</Label>
+            <PasswordInput id="new-password" fieldName="new password" className={recoveryInput} autoComplete="new-password" minLength={12} maxLength={72} required value={password} onChange={(event) => setPassword(event.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="confirm-password" className={recoveryLabel}>Confirm new password</Label>
+            <PasswordInput id="confirm-password" fieldName="confirm new password" className={recoveryInput} autoComplete="new-password" minLength={12} maxLength={72} required value={confirm} onChange={(event) => setConfirm(event.target.value)} />
+          </div>
+          <Button className={recoveryAction} type="submit" disabled={busy}>{busy ? "Resetting..." : "Reset password"}</Button>
         </form>}
-      <Link className="block text-sm text-blue-700 underline" to={message ? "/login" : "/recover-account"}>{message ? "Sign in" : "Request a new reset link"}</Link>
-    </section>
-  </main>;
+      <Link className={recoveryLink} to={message ? "/login" : "/recover-account"}><ArrowLeft className="size-4" aria-hidden="true" />{message ? "Sign in" : "Request a new reset link"}</Link>
+  </RecoveryCard>;
 }

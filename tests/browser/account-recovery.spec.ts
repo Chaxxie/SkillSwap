@@ -10,7 +10,17 @@ test("login shows server cooldown, prevents duplicate submits, and re-enables af
   });
   await page.goto("/login");
   await page.getByLabel("Email Address", { exact: true }).fill("alicelag@fixture.example");
-  await page.getByLabel("Password", { exact: true }).fill("synthetic-fixture-password");
+  const password = page.getByLabel("Password", { exact: true });
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(password).toHaveAttribute("autocomplete", "current-password");
+  await password.fill("synthetic-fixture-password");
+  await page.getByRole("button", { name: "Show password", exact: true }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(password).toBeFocused();
+  await page.getByRole("button", { name: "Hide password", exact: true }).press("Space");
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(password).toHaveValue("synthetic-fixture-password");
+  expect(requests).toBe(0);
   await page.locator("form").evaluate((form: HTMLFormElement) => { form.requestSubmit(); form.requestSubmit(); });
   await expect(page.getByRole("alert")).toContainText("Try again in 0:02");
   await expect(page.getByRole("button", { name: "Try again in 0:02" })).toBeDisabled();
@@ -175,12 +185,29 @@ test("reset requires matching passwords, removes the URL token and preserves ver
   const calls = await mockRecovery(page);
   await page.goto("/reset-password#token=synthetic-reset-token");
   await expect(page).toHaveURL(/\/reset-password$/);
+  const password = page.getByLabel("New password", { exact: true });
+  const confirmation = page.getByLabel("Confirm new password", { exact: true });
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(confirmation).toHaveAttribute("type", "password");
   await page
     .getByLabel("New password", { exact: true })
     .fill("synthetic-next-password");
   await page
     .getByLabel("Confirm new password", { exact: true })
     .fill("synthetic-wrong-password");
+  await page.getByRole("button", { name: "Show new password", exact: true }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(confirmation).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show confirm new password", exact: true }).press("Enter");
+  await expect(confirmation).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide new password", exact: true }).press("Enter");
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(confirmation).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide confirm new password", exact: true }).click();
+  await expect(confirmation).toHaveAttribute("type", "password");
+  await expect(password).toHaveValue("synthetic-next-password");
+  await expect(confirmation).toHaveValue("synthetic-wrong-password");
+  expect(calls).toHaveLength(0);
   await page
     .getByRole("button", { name: "Reset password", exact: true })
     .click();
@@ -217,4 +244,44 @@ test("missing reset token offers a new request without submitting a password", a
     page.getByRole("link", { name: "Request a new reset link" }),
   ).toBeVisible();
   expect(calls).toHaveLength(0);
+});
+
+test("expired reset links offer a retry path and recovery pages fit both themes", async ({ page }) => {
+  await mockRecovery(page);
+  await page.route("**/api/auth/reset-password", route => route.fulfill({
+    status: 400,
+    json: { error: "This password reset link is invalid or expired." },
+  }));
+  await page.goto("/reset-password#token=synthetic-expired-token");
+  for (const label of ["New password", "Confirm new password"]) {
+    await page.getByLabel(label, { exact: true }).fill("synthetic-123-password");
+  }
+  await page.getByRole("button", { name: "Reset password", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("invalid or expired");
+
+  async function checkLayout() {
+    await expect(page.getByText("Knoxite", { exact: true })).toBeVisible();
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 720 });
+      let lightBackground: string | undefined;
+      for (const dark of [false, true]) {
+        await page.evaluate(value => document.documentElement.classList.toggle("dark", value), dark);
+        const styles = await page.locator("[data-slot=card]").evaluate(card => ({
+          background: getComputedStyle(card).backgroundColor,
+          foreground: getComputedStyle(card.querySelector("h1")!).color,
+          overflows: document.documentElement.scrollWidth > innerWidth,
+        }));
+        expect(styles.overflows).toBe(false);
+        if (dark) expect(styles.background).not.toBe(lightBackground);
+        else lightBackground = styles.background;
+        expect(styles.foreground).not.toBe(styles.background);
+      }
+    }
+  }
+  await checkLayout();
+  await page.getByRole("link", { name: "Request a new reset link" }).click();
+  await expect(page).toHaveURL(/\/recover-account$/);
+  await checkLayout();
+  await page.getByRole("link", { name: "Back to sign in" }).click();
+  await expect(page).toHaveURL(/\/login$/);
 });

@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/app/components/PasswordInput";
 import { AccountSuspensionNotice } from "@/app/components/AccountSuspensionNotice";
 import { type SuspensionNotice } from "@/app/lib/suspensionNotice";
 import { api } from "@/app/lib/api";
@@ -15,7 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/app/components/ui/card";
-import { Loader2, Eye, EyeOff, UserPlus } from "lucide-react";
+import { Loader2, UserPlus } from "lucide-react";
 
 // 1. IMPORT YOUR CONFIG
 import { API_BASE_URL } from "@/config";
@@ -38,7 +39,6 @@ export default function SignupPage() {
   // Terms and UI States
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [legalDocument, setLegalDocument] = useState<LegalDocument | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [createdMessage, setCreatedMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -241,30 +241,15 @@ export default function SignupPage() {
                   >
                     Password
                   </Label>
-                  <div className="relative">
-                    <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="At least 12 characters"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      className="h-12 border-blue-100 bg-blue-50/30 focus:ring-blue-600 rounded-xl dark:border-blue-900 dark:bg-slate-900 dark:text-slate-100 pr-12"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      aria-label={showPassword ? "Hide passwords" : "Show passwords"}
-                      aria-pressed={showPassword}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 flex size-11 items-center justify-center rounded-xl text-blue-500 hover:text-blue-700 dark:text-blue-400 focus-visible:outline-2 focus-visible:outline-blue-600 transition-colors"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="size-5" />
-                      ) : (
-                        <Eye className="size-5" />
-                      )}
-                    </button>
-                  </div>
+                  <PasswordInput
+                    id="password"
+                    autoComplete="new-password"
+                    placeholder="At least 12 characters"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    className="h-12 border-blue-100 bg-blue-50/30 focus:ring-blue-600 rounded-xl dark:border-blue-900 dark:bg-slate-900 dark:text-slate-100"
+                  />
                 </div>
 
                 <div className="space-y-1.5">
@@ -274,9 +259,10 @@ export default function SignupPage() {
                   >
                     Confirm Password
                   </Label>
-                  <Input
+                  <PasswordInput
                     id="confirmPassword"
-                    type={showPassword ? "text" : "password"}
+                    fieldName="confirm password"
+                    autoComplete="new-password"
                     placeholder="Repeat your password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}

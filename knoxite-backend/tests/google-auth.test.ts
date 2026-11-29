@@ -83,6 +83,38 @@ test("disabled Google routes fail before database access or token verification",
   }
 });
 
+test("Google challenge aliases share the same rate limit after origin validation", async () => {
+  const config = googleTestConfig();
+  const server = createApp({} as PrismaClient, config, async () => {}).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/auth`;
+  const paths = ["/google/challenge", "/GOOGLE/CHALLENGE", "/google/challenge/"];
+  async function challenge(index: number, origin = config.origins[0]) {
+    return fetch(base + paths[index % paths.length], {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: origin },
+      body: "{}",
+    });
+  }
+  try {
+    const rejected = await challenge(0, "https://unapproved.fixture.example");
+    assert.equal(rejected.status, 403);
+    await rejected.text();
+    for (let i = 0; i < 10; i++) {
+      const response = await challenge(i);
+      assert.equal(response.status, 422);
+      await response.text();
+    }
+    const limited = await challenge(11);
+    assert.equal(limited.status, 429);
+    assert.ok(Number(limited.headers.get("Retry-After")) > 0);
+    await limited.text();
+  } finally {
+    server.close();
+    await once(server, "close");
+  }
+});
+
 test("real Google library verifies RSA signatures, issuer, audience, expiry and key rotation offline", async (t) => {
   const config = googleTestConfig();
   const { privateKey, publicKey } = generateKeyPairSync("rsa", {

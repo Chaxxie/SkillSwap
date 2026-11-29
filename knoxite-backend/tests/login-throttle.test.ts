@@ -85,7 +85,7 @@ test("actual auth route permits repeated account switching while retaining passw
   const config = loadConfig({ JWT_SECRET: "synthetic-login-fixture-key-".repeat(3), INSTITUTION_EMAIL_DOMAINS: "fixture.example", CAMPUS_EMAIL_SUFFIX: "lag", EMAIL_VERIFICATION_REQUIRED: "true" });
   const server = createApp(db, config, async () => {}).listen(0, "127.0.0.1"); await once(server, "listening");
   const base = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/auth/login`;
-  const login = (email: string, value = password) => fetch(base, { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost:5173" }, body: JSON.stringify({ email, password: value }) });
+  const login = (email: string, value = password, forwarded = "192.0.2.10") => fetch(base, { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost:5173", "X-Forwarded-For": forwarded }, body: JSON.stringify({ email, password: value }) });
   try {
     for (let i = 0; i < 20; i++) {
       const user = users[i % 2]; const response = await login(` ${user.email.toUpperCase()} `);
@@ -98,13 +98,47 @@ test("actual auth route permits repeated account switching while retaining passw
     response = await login(users[0].email); assert.equal(response.status, 403); await response.json();
     users[0].emailVerifiedAt = new Date();
     for (let i = 0; i < 8; i++) {
-      response = await login(`unknown-${i}lag@fixture.example`, "wrong-fixture-password");
+      response = await login(`unknown-${i}lag@fixture.example`, "wrong-fixture-password", `192.0.2.${i + 30}`);
       assert.equal(response.status, 401); await response.json();
     }
     const before = lookups;
-    response = await login(users[1].email); assert.equal(response.status, 429);
+    response = await login(users[1].email, password, "198.51.100.10"); assert.equal(response.status, 429);
     assert.equal(lookups, before); assert.equal(issued, 20);
     assert.match(response.headers.get("Access-Control-Expose-Headers") || "", /Retry-After/i);
     await response.json();
   } finally { server.close(); await once(server, "close"); }
+});
+
+test("password reset route aliases and forwarded headers share one bounded request budget", async () => {
+  let lookups = 0;
+  const db = { user: { findUnique: async () => { lookups++; return null; } } } as unknown as PrismaClient;
+  const config = loadConfig({ JWT_SECRET: "synthetic-reset-fixture-key-".repeat(3) });
+  const server = createApp(db, config, async () => {}).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/auth`;
+  const paths = ["/request-password-reset", "/REQUEST-PASSWORD-RESET", "/request-password-reset/"];
+  async function request(path: string, index: number) {
+    return fetch(base + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Forwarded-For": `192.0.2.${index + 1}` },
+      body: JSON.stringify({ email: `synthetic-${index}@fixture.example` }),
+    });
+  }
+  try {
+    for (let i = 0; i < 10; i++) {
+      const response = await request(paths[i % paths.length], i);
+      assert.equal(response.status, 202);
+      assert.match((await response.json()).message, /If an eligible account exists/);
+    }
+    for (const [i, path] of paths.entries()) {
+      const response = await request(path, 10 + i);
+      assert.equal(response.status, 429);
+      assert.ok(Number(response.headers.get("Retry-After")) > 0);
+      assert.equal((await response.json()).error, "Too many attempts. Try again later.");
+    }
+    assert.equal(lookups, 10);
+  } finally {
+    server.close();
+    await once(server, "close");
+  }
 });

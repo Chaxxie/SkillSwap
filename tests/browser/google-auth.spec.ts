@@ -589,17 +589,43 @@ test.describe("registration legal final checks", () => {
 });
 
 
-test("signup password visibility has a labeled touch target and preserves entered values",async({page})=>{
-  await fixture(page,{enabled:false});await page.setViewportSize({width:320,height:740});await page.goto("/signup");
-  const password=page.getByLabel("Password",{exact:true}),confirmation=page.getByLabel("Confirm Password",{exact:true});
-  await password.fill("synthetic-ui-password");await confirmation.fill("synthetic-ui-password");
-  const show=page.getByRole("button",{name:"Show passwords",exact:true});
-  const box=await show.boundingBox();expect(box!.width).toBeGreaterThanOrEqual(44);expect(box!.height).toBeGreaterThanOrEqual(44);
-  await show.click();await expect(password).toHaveAttribute("type","text");await expect(confirmation).toHaveAttribute("type","text");
-  const hide=page.getByRole("button",{name:"Hide passwords",exact:true});await expect(hide).toHaveAttribute("aria-pressed","true");
-  await hide.focus();await page.keyboard.press("Enter");await expect(password).toHaveAttribute("type","password");
-  await expect(password).toHaveValue("synthetic-ui-password");await expect(confirmation).toHaveValue("synthetic-ui-password");
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+test.describe("signup password controls", () => {
+  test.use({ hasTouch: true });
+  test("visibility is independent and preserves values on touch and keyboard", async ({ page }) => {
+    const fixtureState = await fixture(page, { enabled: false });
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto("/signup");
+    const password = page.getByLabel("Password", { exact: true });
+    const confirmation = page.getByLabel("Confirm Password", { exact: true });
+    await expect(password).toHaveAttribute("type", "password");
+    await expect(confirmation).toHaveAttribute("type", "password");
+    await password.fill("synthetic-ui-password");
+    await confirmation.fill("synthetic-ui-password");
+
+    for (const name of ["Show password", "Show confirm password"]) {
+      const box = await page.getByRole("button", { name, exact: true }).boundingBox();
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+    }
+    await page.getByRole("button", { name: "Show password", exact: true }).tap();
+    await expect(password).toHaveAttribute("type", "text");
+    await expect(confirmation).toHaveAttribute("type", "password");
+    const hide = page.getByRole("button", { name: "Hide password", exact: true });
+    await expect(hide).toHaveAttribute("aria-pressed", "true");
+    await hide.press("Enter");
+    await expect(password).toHaveAttribute("type", "password");
+    await expect(page.getByRole("button", { name: "Show password", exact: true })).toBeFocused();
+    await page.getByRole("button", { name: "Show confirm password", exact: true }).tap();
+    await expect(confirmation).toHaveAttribute("type", "text");
+    await expect(password).toHaveAttribute("type", "password");
+    await page.getByRole("button", { name: "Hide confirm password", exact: true }).tap();
+    await expect(confirmation).toHaveAttribute("type", "password");
+    await expect(password).toHaveValue("synthetic-ui-password");
+    await expect(confirmation).toHaveValue("synthetic-ui-password");
+    expect(fixtureState.calls.filter(call => call.path.endsWith("/register"))).toHaveLength(0);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
 });
 
 

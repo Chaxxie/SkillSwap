@@ -93,8 +93,8 @@ export function googleRouter(
         throw new HttpError(415, "Use an application/json request.");
       next();
     },
-    throttle(),
   );
+  const limit = throttle();
 
   async function freshPassword(req: Request) {
     const user = await db.user.findUniqueOrThrow({ where: { id: actor(req) } });
@@ -137,12 +137,13 @@ export function googleRouter(
     });
     return { challengeId: saved.id, nonce };
   }
-  router.post("/google/challenge", async (req, res) => {
+  router.post("/google/challenge", limit, async (req, res) => {
     onlyKeys(req.body, ["browserProofHash"]);
     res.json(await challenge(req, "LOGIN"));
   });
   router.post(
     "/google/link/challenge",
+    limit,
     auth,
     requireStudent,
     async (req, res) => {
@@ -204,7 +205,7 @@ export function googleRouter(
       throw invalid();
     return { saved, identity };
   }
-  router.post("/google/login", async (req, res) => {
+  router.post("/google/login", limit, async (req, res) => {
     const { saved, identity } = await credential(req, "LOGIN");
     const result = await transact(async (tx) => {
       await consume(tx, saved.id);
@@ -277,7 +278,7 @@ export function googleRouter(
     if ("suspension" in result) { res.status(403).json({ error: "Your account access is suspended.", details: { code: "ACCOUNT_SUSPENDED", suspension: result.suspension } }); return; }
     res.json(result);
   });
-  router.post("/google/onboard", async (req, res) => {
+  router.post("/google/onboard", limit, async (req, res) => {
     onlyKeys(req.body, [
       "onboardingId",
       "browserProof",
@@ -358,7 +359,7 @@ export function googleRouter(
     });
     res.status(201).json(result);
   });
-  router.post("/google/link", auth, requireStudent, async (req, res) => {
+  router.post("/google/link", limit, auth, requireStudent, async (req, res) => {
     const { saved, identity } = await credential(req, "LINK");
     await transact(async (tx) => {
       await tx.$queryRaw`SELECT id FROM User WHERE id = ${actor(req)} FOR UPDATE`;
@@ -413,7 +414,7 @@ export function googleRouter(
         "Google linked to your existing account. Your profile and exchange history are preserved.",
     });
   });
-  router.delete("/google/link", auth, requireStudent, async (req, res) => {
+  router.delete("/google/link", limit, auth, requireStudent, async (req, res) => {
     onlyKeys(req.body, ["currentPassword"]);
     const verified = await freshPassword(req);
     await transact(async (tx) => {

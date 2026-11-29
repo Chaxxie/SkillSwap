@@ -51,7 +51,8 @@ export function throttle(): RequestHandler {
     const now = Date.now();
     for (const [key, value] of windows)
       if (value.until <= now) windows.delete(key);
-    const key = `${req.ip}:${req.path}`;
+    // Use the registered route, whose spelling is independent of the request URL.
+    const key = `${req.ip || "unknown"}:${req.route.path}`;
     const bucket = windows.get(key) || { count: 0, until: now + 15 * 60_000 };
     bucket.count++;
     windows.set(key, bucket);
@@ -70,21 +71,6 @@ export function authRouter(
   const router = express.Router();
   const auth = authentication(db, config);
   const limit = throttle();
-  router.use((req, res, next) => {
-    if (
-      req.method === "POST" &&
-      [
-        "/register",
-        "/request-verification",
-        "/verify-email",
-        "/password",
-        "/request-password-reset",
-        "/reset-password",
-      ].includes(req.path)
-    )
-      return limit(req, res, next);
-    next();
-  });
   router.get("/academic-options", async (_req, res) => {
     res.json({ ...await academicOptions(db), registrationPolicy: registrationPolicy(config) });
   });
@@ -136,7 +122,7 @@ export function authRouter(
       throw error;
     }
   }
-  router.post("/register", async (req, res) => {
+  router.post("/register", limit, async (req, res) => {
     onlyKeys(req.body, [
       "name",
       "email",
@@ -194,7 +180,7 @@ export function authRouter(
       verificationSent,
     });
   });
-  router.post("/request-verification", async (req, res) => {
+  router.post("/request-verification", limit, async (req, res) => {
     onlyKeys(req.body, ["email"]);
     const email = emailAddress(req.body.email);
     requireDelivery();
@@ -227,7 +213,7 @@ export function authRouter(
         "If an eligible account exists and email delivery is available, a verification message will be sent.",
     });
   });
-  router.post("/request-password-reset", async (req, res) => {
+  router.post("/request-password-reset", limit, async (req, res) => {
     onlyKeys(req.body, ["email"]);
     const email = emailAddress(req.body.email);
     requireDelivery();
@@ -266,7 +252,7 @@ export function authRouter(
           "If an eligible account exists, a password reset link will be sent. The link expires after 15 minutes. If no message arrives, contact the Knoxite administrator.",
       });
   });
-  router.post("/reset-password", async (req, res) => {
+  router.post("/reset-password", limit, async (req, res) => {
     onlyKeys(req.body, ["token", "newPassword"]);
     const tokenHash = resetTokenHash(opaqueToken(req.body.token));
     const newPassword = password(req.body.newPassword);
@@ -313,7 +299,7 @@ export function authRouter(
         "Password reset. Sign in with your new password. Institutional email verification is still required for unverified accounts.",
     });
   });
-  router.post("/verify-email", async (req, res) => {
+  router.post("/verify-email", limit, async (req, res) => {
     onlyKeys(req.body, ["token"]);
     const tokenHash = createHash("sha256")
       .update(opaqueToken(req.body.token))
@@ -417,7 +403,7 @@ export function authRouter(
     });
     res.json({ message: "Signed out." });
   });
-  router.post("/password", auth, async (req, res) => {
+  router.post("/password", limit, auth, async (req, res) => {
     onlyKeys(req.body, ["currentPassword", "newPassword"]);
     if (typeof req.body.currentPassword !== "string")
       throw new HttpError(422, "Current password is required.");

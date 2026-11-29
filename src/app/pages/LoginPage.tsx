@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/app/components/PasswordInput";
 import { AccountSuspensionNotice } from "@/app/components/AccountSuspensionNotice";
 import { suspensionNotice, type SuspensionNotice } from "@/app/lib/suspensionNotice";
 import { saveSession } from "@/app/lib/session";
@@ -191,9 +192,8 @@ export default function LoginPage() {
                       Forgot password?
                     </button>
                   </div>
-                  <Input
+                  <PasswordInput
                     id="password"
-                    type="password"
                     autoComplete="current-password"
                     placeholder="........"
                     value={password}

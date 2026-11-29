@@ -9,6 +9,21 @@ const escape = (value: string) =>
         c
       ]!,
   );
+
+function passwordResetHtml(link: string) {
+  return `
+    <div style="background-color:#fff;color:#172554;font-family:Arial,sans-serif;font-size:16px;line-height:1.6;padding:24px;">
+      <div style="max-width:480px;margin:0 auto;">
+        <p style="margin:0 0 12px;color:#1d4ed8;font-size:18px;font-weight:bold;">Knoxite</p>
+        <h1 style="margin:0 0 12px;font-size:24px;line-height:1.3;">Reset your Knoxite password</h1>
+        <p style="margin:0 0 20px;">Use the button below to choose a new password.</p>
+        <p style="margin:0 0 20px;"><a href="${escape(link)}" style="display:inline-block;background-color:#1d4ed8;color:#fff;border-radius:8px;padding:12px 20px;font-weight:bold;text-decoration:none;">Reset Password</a></p>
+        <p style="margin:0 0 12px;">This one-use link expires in 15 minutes.</p>
+        <p style="margin:0;color:#475569;">If you did not request a password reset, you can ignore this email. Knoxite will never ask you to email your password.</p>
+      </div>
+    </div>`;
+}
+
 export function resendMailer(
   env: NodeJS.ProcessEnv = process.env,
 ): VerificationMailer {
@@ -65,7 +80,9 @@ export function resendMailer(
           to: [email],
           subject: `Knoxite: ${action}`,
           text: `${action}\n\n${link}\n\nThis one-use link expires in ${expiry} minutes. If you did not request it, ignore this message. Knoxite will never ask you to email your password.`,
-          html: `<p>${action}</p><p><a href="${escape(link)}">${action}</a></p><p>This one-use link expires in ${expiry} minutes. If you did not request it, ignore this message.</p>`,
+          html: purpose === "password-reset"
+            ? passwordResetHtml(link)
+            : `<p>${action}</p><p><a href="${escape(link)}">${action}</a></p><p>This one-use link expires in ${expiry} minutes. If you did not request it, ignore this message.</p>`,
         }),
       });
       const body = (await response.json()) as { id?: unknown };

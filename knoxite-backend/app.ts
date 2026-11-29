@@ -43,6 +43,8 @@ export function createApp(
 ) {
   const evidence = config.reportEvidence ? new ReportEvidenceService(db, evidenceStorage ?? s3EvidenceStorage(config.reportEvidence), config.reportEvidence.retentionDays) : undefined;
   const app = express();
+  // Forwarded addresses are untrusted until every supported ingress path is verified.
+  app.disable("trust proxy");
   app.disable("x-powered-by");
   app.use((_req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
