@@ -4,7 +4,7 @@ import { suspensionDate } from "../../src/app/lib/suspensionNotice";
 const email = "syntheticstudentlag@fixture.example";
 const notice = { legacy: false, reason: "Spam or misuse", reasonExplanation: null, explanation: "Synthetic student-facing explanation.", startsAt: "2026-11-26T02:00:00Z", expiresAt: "2026-12-03T02:00:00Z" };
 async function fixture(page: Page, role = "ADMIN", theme = "light") {
-  const state: any = { requests: [], previews: [], confirmations: [], failPreview: false, failHistory: false, hold: null, history: [], creationEnabled: true, suspended: false, legacy: false };
+  const state: any = { requests: [], previews: [], confirmations: [], failPreview: false, failHistory: false, hold: null, history: [], creationEnabled: true, suspended: false, legacy: false, studentNotice: notice };
   await page.addInitScript(({ role, theme }) => {
     if (role !== "anonymous") { localStorage.setItem("knoxite_token", "synthetic-session"); localStorage.setItem("knoxite_user", JSON.stringify({ id: "admin", role })); localStorage.setItem("theme_admin", theme); }
     localStorage.setItem("knoxite_onboarding_completed", "true");
@@ -24,13 +24,15 @@ async function fixture(page: Page, role = "ADMIN", theme = "light") {
     if (p === "/api/auth/google/challenge") return ok({ challengeId: "synthetic-challenge", nonce: "n".repeat(43) });
     if (p === "/api/auth/login" || p === "/api/auth/google/login") {
       if (p.endsWith("/login") && !p.includes("google") && body.password !== "synthetic-suspension-password") return ok({ error: "Invalid email or password." }, 401);
-      return ok({ error: "Your account access is suspended.", details: { code: "ACCOUNT_SUSPENDED", suspension: state.legacy ? { legacy: true, reason: null, reasonExplanation: null, explanation: "A legacy restriction requires administrator review.", startsAt: null, expiresAt: null } : notice } }, 403);
+      return ok({ error: "Your account access is suspended.", details: { code: "ACCOUNT_SUSPENDED", suspension: state.legacy ? { legacy: true, reason: null, reasonExplanation: null, explanation: "A legacy restriction requires administrator review.", startsAt: null, expiresAt: null } : state.studentNotice } }, 403);
     }
     if (p === "/api/admin/users") return ok({ users: [{ id: "student", name: "Synthetic Student", email, role: "USER", isSuspended: state.suspended, activeSuspensionId: state.suspended && !state.legacy ? "restriction" : null, createdAt: "2026-01-01T00:00Z" }, { id: "admin", name: "Synthetic Admin", email: "admin@fixture.example", role: "ADMIN", isSuspended: false }], total: 2, page: 1, pageSize: 20, suspensionCreationEnabled: state.creationEnabled });
     if (p === "/api/admin/users/student/suspensions/preview") { state.previews.push(body); if(!state.creationEnabled)return ok({error:"New suspensions are disabled. Existing restrictions, expiry and history remain active."},503); if (state.failPreview) return ok({ error: "Synthetic preview unavailable" }, 503); return ok({ student: { name: "Synthetic Student", email }, reviewedAt: notice.startsAt, confirmationToken: "synthetic-confirmation-proof" }); }
     if (p === "/api/admin/users/student/suspensions" && method === "POST") {
       if(!state.creationEnabled)return ok({error:"New suspensions are disabled."},503); state.confirmations.push(body); if (state.hold) await state.hold;
-      state.suspended = true; state.history = [{ id: "restriction", ...body, durationDays: body.durationDays, startsAt: "2026-11-26T02:01:00Z", expiresAt: "2026-12-03T02:01:00Z", status: "ACTIVE", administrator: { name: "Synthetic Admin" }, events: [{ action: "SUSPENDED", createdAt: notice.startsAt, actorAdministrator: { name: "Synthetic Admin" } }] }];
+      const startsAt = "2026-11-26T02:01:00Z";
+      const expiresAt = new Date(Date.parse(startsAt) + (body.durationMinutes ?? body.durationDays * 1440) * 60_000).toISOString();
+      state.suspended = true; state.history = [{ id: "restriction", ...body, durationDays: body.durationDays ?? null, durationMinutes: body.durationMinutes ?? null, startsAt, expiresAt, status: "ACTIVE", administrator: { name: "Synthetic Admin" }, events: [{ action: "SUSPENDED", createdAt: startsAt, actorAdministrator: { name: "Synthetic Admin" } }] }];
       return ok({ message: "Student temporarily suspended. Existing sessions were revoked; account history is retained.", suspension: state.history[0] }, 201);
     }
     if (p === "/api/admin/users/student/suspensions") { if (state.failHistory) return ok({ error: "Synthetic history unavailable" }, 503); const n = Number(u.searchParams.get("page")); return ok({ student: { name: "Synthetic Student", isSuspended: state.suspended, legacyRestriction: state.legacy }, total: state.history.length, page: n, pageSize: 10, suspensions: state.history.slice((n-1)*10,n*10) }); }
@@ -43,10 +45,32 @@ async function completeForm(page: Page) {
   const d = page.getByRole("alertdialog");
   await d.getByRole("combobox", { name: /^Suspension reason/ }).selectOption("OTHER");
   await d.getByLabel("Explain Other", { exact: true }).fill("Synthetic reviewed reason");
-  await d.getByRole("combobox", { name: /^Suspension duration/ }).selectOption("7");
+  await d.getByRole("combobox", { name: /^Suspension duration/ }).selectOption({ label: "7 days" });
   await d.getByRole("textbox", { name: "Student-facing explanation", exact: true }).fill(notice.explanation);
   await d.getByRole("textbox", { name: "Private administrator notes (optional)", exact: true }).fill("PRIVATE SYNTHETIC NOTES");
   return d;
+}
+
+for (const [label, durationMinutes] of [["1 hour", 60], ["3 hours", 180]] as const) {
+  test(`${label} appears in review, confirmation and history`, async ({ page }) => {
+    const state = await fixture(page);
+    await page.goto("/admin-dashboard?section=students");
+    const row = page.getByRole("row").filter({ hasText: email });
+    await row.getByRole("button", { name: "Suspend account", exact: true }).click();
+    const dialog = await completeForm(page);
+    const select = dialog.getByRole("combobox", { name: /^Suspension duration/ });
+    await expect(select.getByRole("option")).toHaveText(["Select duration", "1 hour", "3 hours", "24 hours", "3 days", "7 days", "14 days", "30 days"]);
+    await select.selectOption({ label });
+    await dialog.getByRole("button", { name: "Review Suspension", exact: true }).click();
+    await expect(dialog.getByText(label, { exact: true })).toBeVisible();
+    await dialog.getByRole("button", { name: "Confirm Suspension", exact: true }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Student temporarily suspended." })).toContainText(`Duration: ${label}.`);
+    expect(state.previews[0].durationMinutes).toBe(durationMinutes);
+    expect(state.confirmations[0].durationMinutes).toBe(durationMinutes);
+    expect(state.confirmations[0]).not.toHaveProperty("durationDays");
+    await row.getByRole("button", { name: "Suspension history for Synthetic Student", exact: true }).click();
+    await expect(page.getByRole("region", { name: "Student suspension history" }).getByText(label, { exact: true })).toBeVisible();
+  });
 }
 
 for (const theme of ["light", "dark"]) {
@@ -77,15 +101,50 @@ for (const theme of ["light", "dark"]) {
   });
   test(`${theme} password proof shows a private notice without storing tokens or leaking failed-login details`, async ({page},info)=>{
     const state=await fixture(page,"anonymous",theme);await page.goto("/login");await page.evaluate(d=>document.documentElement.classList.toggle("dark",d),theme==="dark");
+    state.studentNotice = { ...notice, expiresAt: theme === "dark" ? "2026-11-26T05:00:00Z" : "2026-11-26T03:00:00Z" };
     await page.getByLabel("Email Address",{exact:true}).fill(email);await page.getByLabel("Password",{exact:true}).fill("wrong-synthetic-password");await page.getByRole("button",{name:"Sign in",exact:true}).click();
     await expect(page.getByRole("alert")).toContainText("Invalid email or password.");await expect(page.getByRole("heading",{name:"Your Account Has Been Suspended",exact:true})).toHaveCount(0);
     await page.getByLabel("Password",{exact:true}).fill("synthetic-suspension-password");await page.getByRole("button",{name:"Sign in",exact:true}).click();
-    await expect(page.getByRole("heading",{name:"Your Account Has Been Suspended",exact:true})).toBeVisible();await expect(page.getByText(notice.explanation,{exact:true})).toBeVisible();await expect(page.getByText("Spam or misuse",{exact:true})).toBeVisible();
+    const heading = page.getByRole("heading", { name: "Your Account Has Been Suspended", exact: true, level: 1 });
+    await expect(heading).toBeFocused();
+    await expect(page.getByText("Reason for suspension", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Spam or misuse", exact: true, level: 2 })).toBeVisible();
+    await expect(page.getByText(notice.explanation, { exact: true })).toBeVisible();
+    await expect(page.getByText("Suspension started", { exact: true })).toBeVisible();
+    await expect(page.getByText(suspensionDate(notice.startsAt), { exact: true })).toBeVisible();
+    await expect(page.getByText(suspensionDate(state.studentNotice.expiresAt), { exact: true })).toBeVisible();
+    await expect(page.getByText(/if no other account restrictions apply/)).toBeVisible();
     await expect(page.locator("body")).not.toContainText("PRIVATE SYNTHETIC NOTES");expect(await page.evaluate(()=>localStorage.getItem("knoxite_token"))).toBeNull();expect(state.requests.filter((r:string)=>r.includes("/profile")||r.includes("/admin/"))).toHaveLength(0);
     const originalViewport=page.viewportSize()!;
     for(const width of [320,375,390,430,1280]){await page.setViewportSize({width,height:844});await expect(page.getByRole("button",{name:"Back to sign in",exact:true})).toBeInViewport();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
-    await page.setViewportSize(originalViewport);await page.screenshot({path:info.outputPath(`student-notice-${theme}.png`)});await page.reload();await expect(page.getByRole("heading",{name:"Your Account Has Been Suspended",exact:true})).toHaveCount(0);
+    await page.setViewportSize(originalViewport);await page.screenshot({path:info.outputPath(`student-notice-${theme}.png`)});
+    const back = page.getByRole("button", { name: "Back to sign in", exact: true });
+    await page.keyboard.press("Tab");
+    await expect(back).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+
+    const longReason = "SyntheticReason".repeat(14);
+    const longExplanation = "Synthetic account access explanation. ".repeat(35).trim();
+    state.studentNotice = { ...state.studentNotice, reason: longReason, reasonExplanation: longReason, explanation: longExplanation };
+    await page.getByLabel("Email Address", { exact: true }).fill(email);
+    await page.getByLabel("Password", { exact: true }).fill("synthetic-suspension-password");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(heading).toBeFocused();
+    await expect(page.getByRole("heading", { name: longReason, exact: true })).toBeVisible();
+    await expect(page.getByText(longExplanation, { exact: true })).toBeVisible();
+    for (const viewport of [originalViewport, { width: 320, height: 568 }]) {
+      await page.setViewportSize(viewport);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await back.scrollIntoViewIfNeeded();
+      await expect(back).toBeInViewport();
+    }
+    await page.setViewportSize(originalViewport);
+    await page.reload();
+    await expect(heading).toHaveCount(0);
     state.legacy=true;await page.getByLabel("Email Address",{exact:true}).fill(email);await page.getByLabel("Password",{exact:true}).fill("synthetic-suspension-password");await page.getByRole("button",{name:"Sign in",exact:true}).click();await expect(page.getByText("A legacy restriction requires administrator review.",{exact:true})).toBeVisible();await expect(page.getByText("Suspension expires",{exact:true})).toHaveCount(0);
+    await expect(page.getByText("Suspension started", { exact: true })).toHaveCount(0);
+    await expect(page.getByText(/will automatically expire/)).toHaveCount(0);
   });
 }
 test("Google sign-in and signup show the same verified suspension notice without creating a session",async({page})=>{
