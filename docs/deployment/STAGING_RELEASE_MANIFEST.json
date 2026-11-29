@@ -1,0 +1,1191 @@
+{
+  "date": "2026-11-18",
+  "branch": "dev-justine",
+  "baseCommit": "2d02411bd28a86ae7ad8cb2e4b44f41e9d60092f",
+  "status": "LOCAL_REVIEW_CANDIDATE_NOT_STAGED_OR_COMMITTED",
+  "suggestedCommitTitle": "Prepare isolated staging release with hardened authentication and exchange integrity",
+  "tests": {
+    "backend": 190,
+    "failed": 0,
+    "skipped": 0,
+    "frontendTypecheck": "passed",
+    "frontendBuild": "passed",
+    "cleanRenderBuild": "passed",
+    "hostedCi": "not run",
+    "railwayTls": "not inspected",
+    "liveMigrations": "not authorized/executed",
+    "dependencyAudits": "backend clean install and frontend audit: zero vulnerabilities at execution"
+  },
+  "exclusions": [
+    "private question banks and review records",
+    "environment/secrets/operator files",
+    "certificates and database backups",
+    "build/dependency/browser artifacts",
+    "thesis manuscript"
+  ],
+  "note": "Hashes identify candidate contents, not human/institutional security approval. Include this manifest itself separately; it has no recursive self hash.",
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "ec2b395d1201251db4ca27f8fc262e5f168299e08bdee65c5cf3c78b92a78ec9",
+      "state": "modified"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "86e8adde75cc374fe054fca6550d807a003f2bce3e6ead310f70efeac7d57991",
+      "state": "modified"
+    },
+    {
+      "path": "IMPLEMENTATION_NOTES.md",
+      "sha256": "fbaa4a5560e8c85e816b4fcd48afb1fa7262fd5e0a7989d7a1f6be45fc7273f2",
+      "state": "modified"
+    },
+    {
+      "path": "VALIDATION.md",
+      "sha256": "3891bd153ecfa073bec4279968f1fda5295e1b6538c4cd8329178de1aa8e57bc",
+      "state": "modified"
+    },
+    {
+      "path": "docs/ACADEMIC_CONFIGURATION_APPROVAL.md",
+      "sha256": "0846695067be780fb1064df6b28ae3d239bbc0cd46885a5909e348d0c8409b29",
+      "state": "modified"
+    },
+    {
+      "path": "docs/ACADEMIC_WRMR_LIFECYCLE_VALIDATION.md",
+      "sha256": "e95cca8e0eeab752ea2947d0ac95ebd750e7d58acba5401bccea41e785cd5452",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/ADMIN_UI_UX_REFINEMENT.md",
+      "sha256": "113651d742d06248b8e4608a70b52c06fe4a20def2fc7d9894bf9b1e52d0308e",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/ADMIN_UI_VISUAL_POLISH.md",
+      "sha256": "8db7b0dcc70cb508a49a7cbbbf4aec652b0a48588753bc630575726fdbd9cd9c",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/ASSESSMENT_AUDIT_AND_80_SKILL_COVERAGE.md",
+      "sha256": "e9a6edb7ecd394d550fe51b4872b46f81c26dcda417a0e4a20ad4072e493bb2e",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/ASSESSMENT_COLLECTION_LOCAL_PUBLICATION.md",
+      "sha256": "64254b040796d67fd1f58dc846f0f0384dc49dc9a5d484a625e11680e302a7bc",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/CI_COMPATIBILITY_FIX.md",
+      "sha256": "43412163bd6edfd37107e85f350c684c2da2a55184c09347c23a4804e98276d7",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/DEPARTMENT_DUPLICATE_FIX.md",
+      "sha256": "23d13e7a76be7c7da53c31cd5faf99ae33ba0cb1ea7699c5c3cbbf7b82321dc5",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/DEPLOYMENT_READINESS.md",
+      "sha256": "0a5181e160481b3cb5daef994e7fcaa53f8d294e87775f2aff37a9c0ff384413",
+      "state": "modified"
+    },
+    {
+      "path": "docs/EMAIL_DELIVERY_SETUP.md",
+      "sha256": "e151135f9fc0049eee51272d89be9acc7f2f7668b023cac9065a1fea7084478e",
+      "state": "modified"
+    },
+    {
+      "path": "docs/ENROLLMENT_ELIGIBILITY_AND_SESSION_SECURITY_REVIEW.md",
+      "sha256": "fecca6c02d6e6c250e49ef593f4f55de634e69fbdcec116f27596524c823635f",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/GOOGLE_OAUTH_FEASIBILITY.md",
+      "sha256": "a78b6334615bfea678fae8d5724c0a810d337b9d8984caa37b07e14452877e1d",
+      "state": "modified"
+    },
+    {
+      "path": "docs/GOOGLE_OAUTH_LOCAL_ACTIVATION.md",
+      "sha256": "543206d677ab638d1f46dda5b4f193cb923847378689f8be6458bbf1b2776483",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/GOOGLE_OAUTH_LOCAL_PILOT_ACTIVATION.md",
+      "sha256": "0c07a436e0c668f931f6625e1412eb6bc0db70b8545af9a98248e47a9b1f4b67",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/GOOGLE_OAUTH_MULTI_STUDENT_LOCAL_PILOT.md",
+      "sha256": "87c1d7078b9512c74c035608a6f052fc0bfc7cee77ba89b62a997d46ca550e98",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/GOOGLE_OAUTH_PILOT_READINESS.md",
+      "sha256": "b7c8fbff36a7c026ad1aced993c7476e6d1f0b8518e7dbddf5f80d559420c47b",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/KNOXITE_FOUR_BLOCKERS_RESOLUTION.md",
+      "sha256": "3c140a71b3a7dc9e698b1c97c936022a91402432efa4d97705dc60f8f81d2882",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/KNOXITE_PRE_EMAIL_STAGING_READINESS.md",
+      "sha256": "9281c0ecf455222fedbe112411d7b9bcf132259d768209ed09babc077dfd3cdd",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/KNOXITE_PRODUCTION_READINESS.md",
+      "sha256": "085b944ea979683f70b062a237ab8da1e72a9a8bcefbfe9bc97e76169f020fcb",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/LOCAL_OAUTH_PASSWORD_ADMIN.md",
+      "sha256": "8da8d739347ed7326ae1c10f85fa682d17fe7e644e346c84d5dcd6839bb67d4b",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/LOCAL_OAUTH_PILOT_AND_SESSION_SECURITY.md",
+      "sha256": "6751cbf3fa5ddf89f75722085bb9855002c0803ed82658c88ed117ad8855c3b4",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/LOCAL_SANDBOX.md",
+      "sha256": "de901db05ed20a27cf7f6c95dd28ece8920bb032209d3930b27658eaad1b2920",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/PRESET_SKILL_CATALOG_AND_ASSESSMENT_READINESS.md",
+      "sha256": "dbea95fd05d1757bf358bdbe61fb34d3f6e662daf4940ac02336d9a204281d76",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/PRESET_SKILL_RESTRICTIONS_AND_ASSESSMENT_ACTIVATION.md",
+      "sha256": "8f60c6ac31c9d8d4ccf4c6a037b800e90432336347a9e8dc9d0e591e46b897db",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/SANDBOX_ASSESSMENT_AVAILABILITY.md",
+      "sha256": "74282e478b36f481cd943d042d4871fc466154f742f61e8a382bed3872cbbd04",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/SESSION_TIMEOUT_IMPLEMENTATION.md",
+      "sha256": "848b48de4a09aa588c3d97874ca86aaf8b829e69c0b4c013d6ea3051c4d7cf73",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/STAGING_RELEASE_PLAN.md",
+      "sha256": "118ee4fcaa9094bb6be7831341fcdbb71de3b6390a48bc7ad5cac469c8df1965",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/STUDENT_TESTING_READINESS.md",
+      "sha256": "cc71b6f7a65e10abffb35b55a2fcf5428805e68bcc2919d9575773a9da24e16a",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/STUDENT_UI_BUG_FIXES_AND_REFINEMENT.md",
+      "sha256": "b26a19f6fac90bf67b4ca67351a31e8fdb0758e995671ea6dec4ff46288be475",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/STUDENT_WORKFLOW_INTEGRITY_CHECK.md",
+      "sha256": "c55462615a2e1f3603a38b5c826cf1d9bd7dcdfb00b7a04fa4c545f658a69838",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/THESIS_ALIGNMENT_AND_PENDING_REVISIONS.md",
+      "sha256": "1b87f767597f41d8bdf77a3ea6349bd70e49a74efe249a55d0fe5634dee6da1f",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/assessment-plans/bookkeeping-fundamentals.md",
+      "sha256": "20eeebf0e84f7b35f264fd0909b429d8a714b926ab351f9187b5448a10d07dd4",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/assessment-plans/chess-fundamentals.md",
+      "sha256": "8d36ca4122981e821ee2fafb6ef06b01ec31f618a8d0f9f611e8b2825fd9e7e1",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/assessment-plans/english-grammar.md",
+      "sha256": "8e8e4cf043910e89544d0a37b99c4f25de170c6725caf6548fd38a1526ec0b26",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/assessment-plans/food-safety-and-hygiene.md",
+      "sha256": "831d744345725a59b080a500d3c121ac4726ca7b693c84e5cfafdf321ca640c8",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/assessment-plans/introductory-statistics.md",
+      "sha256": "c019809714ac00b6dc45401c30f2a3a45dc67a7e84807e671581a36a526e951a",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/assessment-plans/python-programming-fundamentals.md",
+      "sha256": "5b4a14bf1d1b54fc24fef9044534d01af0c57c837dd955767a2937b849d74e4b",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/deployment/backend.env.example",
+      "sha256": "313ca9356119c7687439843cf03c85888bde8f719bdfcd39eb27f7557c46aecd",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/deployment/frontend.env.example",
+      "sha256": "25ce52cf7d25e61ef3d003ee3443461a0cd331981e0ad5f2c5290572a6fec9d5",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/deployment/staging-credentials.sql.example",
+      "sha256": "5ea80536efad3da9b8c8ffa7a1d5218621bf8fcb540467bc05052df4521d9431",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/deployment/staging-frontend.env.example",
+      "sha256": "9c0afcbc032e70af1343bdf03edf7ee1c6831aefc49c7bf3fee79f0d40fb238a",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/deployment/staging-render.env.example",
+      "sha256": "9b01ac810972d2530915270b0ee0e22839d92fd102a3a34c95a9a4e489714d2b",
+      "state": "untracked"
+    },
+    {
+      "path": "docs/deployment/vercel.example.json",
+      "sha256": "b84c2c5bc0d245750e850230d5f2742f54967401105d419300339a2206b3f67b",
+      "state": "untracked"
+    },
+    {
+      "path": "index.html",
+      "sha256": "324d25cccfb8f9cc34a66d706b69f46edbcc66306fbe64d6c705288081f9d58c",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/.env.example",
+      "sha256": "145faf33b726c79cd9d7aa88549736231a71fac6f890a3559f56c742c313b198",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/app.ts",
+      "sha256": "f0c64e3943a9c4e7a3a62107de06c573ae9e784ede328229ae6f10b8f967f1f0",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/config/skill-catalog.json",
+      "sha256": "0b14ca40ff08e8cbf79f3e9a317bb19dec0ba844a420dcebab030aa188f7d6f4",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/assessmentCollection.cjs",
+      "sha256": "fb97e2893c105cae8f4d29b8f3f25528b05f94ab53001526cb435a313d7a3ff8",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/assessmentCollectionFixture.cjs",
+      "sha256": "08373b30e8afddd31fbe546c9a28b9fa4866b42845f65e763ac05969a908adeb",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/assessmentCollectionIntegration.test.cjs",
+      "sha256": "9ae176a9146322cd5259b4c30e8340587bb08c1d568b958f500ec926e0a29e5a",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/assessmentDemo.cjs",
+      "sha256": "ae05ea7f4dc07a3ff96cd8161ccab2049e464f33ffb394284126d1d4d0b1460e",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/ciAssessmentContent.cjs",
+      "sha256": "f00ace2ec66d64ce93848b6236ba5f1cecda39fcd759153f20744cfd092da797",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/ciIntegration.cjs",
+      "sha256": "d689fc867cb091f646dda4f78fba401ca4dead0ba95aeaf6237f9bac4323740a",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/credentials.ts",
+      "sha256": "91193d01b32171abcf930464c7e549fcde8cf847d85da615da71da756347b29f",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/databaseIdentity.cjs",
+      "sha256": "3f165173a5945fa0ca7c7cfd98dd6ceed45d93752e057132b2e40470514ce213",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/fourBlockersEnvironment.cjs",
+      "sha256": "d37130863eba60f5426efb3f019b87918e2a9c26c17cd406b000db26d348ce39",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/identity.cjs",
+      "sha256": "590e53995d9692f878c31a5fe6bccf0355d2c1b452bbf50a3b3e80458e68e6cb",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/mailbox.ts",
+      "sha256": "3597ca88d016c455dd6a38602d7b275327255576cb2ba3a6bfc31017e16adf5f",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/multiStudentPilotIntegration.test.cjs",
+      "sha256": "fbacae314f47b65c0a605d15b0bcec0d4883b739292083fccee8ed2c689d26f5",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/oauthLocal.cjs",
+      "sha256": "a2334fecfa070a14b5b7ecbed264292c4b464727f47d600bf33d7101bcd1b4c1",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/oauthLocalAdmin.cjs",
+      "sha256": "b0af1d1400ee1d7068ee4949409360b0eb97228e70fed8cbdaa70aca3bca210e",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/oauthLocalAdminIntegration.test.cjs",
+      "sha256": "57da945900b3b9f0f5b48b6e2b0818175526810ee9d3089d1760ab177b6abdac",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/oauthPilotAccounts.cjs",
+      "sha256": "b31693aee3aa458036ac11793452a44233ea35a0a3d66cb7ec4d9de3db29c60d",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/relocation.cjs",
+      "sha256": "d0dc001049418f75789caf5e12117ec7072126150bd4ac0333170aabd1c73d23",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/repairFlow.cjs",
+      "sha256": "cc28cddb686618aca8d05791c1cd7eb2730655feb26af7fd684a1743615ea55d",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/replacementAllocation.cjs",
+      "sha256": "a9db2f1051e91886f18f841da939267b69a1aba3df9a09104a5c55db6856c6f2",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/safety.ts",
+      "sha256": "810aaa74cbf82473695008111647abedca999a5044a582738af3fc5057ef3910",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/sandbox.cjs",
+      "sha256": "6dccb8cf81fddbd7c23b2335d59c132fc3239e32a2a4253beebaf4ef4f7dca66",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/sandboxProfiles.cjs",
+      "sha256": "5e57afe3a8e0c2c34704f7aa31c8227c67619029c4d0cee40bf281c7beeda0ca",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/seed.ts",
+      "sha256": "d818cd16ba5235a2b7a74bcbd7d76f09b14b4f92780ecddbc757d5e94942c300",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/server.ts",
+      "sha256": "3a20d52030cf3885272ac03cc8683397a27d91d416bf81561ea3a2f6981ccd24",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/sessionTimeoutIntegration.test.cjs",
+      "sha256": "13be6642a91a703436c574e087e94c7cd4f49dece1e2cac4019c5ec92f023609",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/development/sessionTimeoutMigration.cjs",
+      "sha256": "d9258c3619d6d1caafc393fdb67a43b08046c039b29b2d7c1f793da0afe9c8ed",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/index.ts",
+      "sha256": "e28e103d3bb785cb05097b244c52cb1a243782c89547a2c548386b9d64a44a7c",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/lib/config.ts",
+      "sha256": "3d4c24164839b7d66c992c2e2d69ab82808a6c9991df344fee7036e610700347",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/lib/loginThrottle.ts",
+      "sha256": "9db620878e1c91f235800a40c0ee16784302134b87b455df39cbff5571c81ee2",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/lib/scheduling.ts",
+      "sha256": "225e669bb1b2e35d2ffa64ed0c8dcb0bed0e73b3db4405412898b18801943ed9",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/middleware/authMiddleware.ts",
+      "sha256": "ae4ad0f68dd80e198eee449633095cf6ed3da248d5502c0100f178e4dfbabd46",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/package.json",
+      "sha256": "b6ae49343db646c3f92b76a7bec0a4cbba345ad1c0918284931a950cc0922ca8",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/prisma/release/migrations/20261117000000_current_release/migration.sql",
+      "sha256": "2499f3929fb11632d1def5b1373156d84473d84e7830ee0bd940d65aabec9777",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/prisma/release/migrations/migration_lock.toml",
+      "sha256": "00969ee045a3c3f087a3460235a1a744c1e35bde4441e0c55e163225eb077608",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/prisma/release/schema.prisma",
+      "sha256": "506b6a9fc3ea947ce66445fffd0cf5c71d73a4ae57496abace8bd0870b9ff95f",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/prisma/release/upgrade-from-shared.sql",
+      "sha256": "e4bd88cef98c6c1e244a7ceb999e8fc27f930eaa78ba7f1e95c6da2810b78106",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/routes/admin.ts",
+      "sha256": "1cdb77a8909ef45712efc6d0438b37771b5e46e1a469386121f58e2bf68f47d0",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/routes/analytics.ts",
+      "sha256": "3e3202da9efd97dcb3556307c86904a4d7c8f126ac0e8abc83db81cb0b073979",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/routes/auth.ts",
+      "sha256": "29ff2eb21a43ba09d2c2cc7c18ed9076d5d1159c9a9b07d07b206fc31adf655e",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/routes/google.ts",
+      "sha256": "12a71636f2764124eac3ec4276e589a2d4e2e678686396f83a0d28138aa8d495",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/routes/profile.ts",
+      "sha256": "442c41ff64fc4aa673b4f3c5e21b988d5fd1ac2e7741008df6fcc3bed811f31c",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/routes/reports.ts",
+      "sha256": "8debf382b61007140051684b79a704b4d74955b7b951f66055f0e44952707a46",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/routes/sessions.ts",
+      "sha256": "a1561b1670f2347b3662cb10ed4238c649d9ef944b1cf9dcd2b0cd256eb53058",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/routes/swaps.ts",
+      "sha256": "88d32308000c76cee8b560d3a715d79ecea05d0ffa8111004dcc60cc0f441929",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/scripts/release-preflight.ts",
+      "sha256": "d8fdaba517d36e4fec46d7655a218271afc3affd93b8eeb424a615130f38c213",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/scripts/staging-preflight.ts",
+      "sha256": "422be275bfc8ea6f7d9c0d0d1887e7da0678ec887e3de1acc8401612fa6ba736",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/services/academics.ts",
+      "sha256": "0948daf25b10724573e2c2d10a5c3a78f3af29d186c3e0a8ce1fcaa00dc9a1c1",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/services/assessmentService.ts",
+      "sha256": "4435491034129b9f487ab9cbeee91dea9f09e55e946a1321aa067942039284ef",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/services/authSessions.ts",
+      "sha256": "99b089d8d252697cb077a9b926ceb45c269dfd0e732328264376a5541da48142",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/services/departmentDraft.ts",
+      "sha256": "3782b55cbc7fdd746c14e98f3ecf426457f46fadfbe3a7ea68131212bbe4a520",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/services/departmentNames.ts",
+      "sha256": "2a3eba8315f871caf1952e4837f09e919f4f9078304418bb639a6102afef33b3",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/services/email.ts",
+      "sha256": "21dc8db2d1e5ebe2e121eb46c9ac574b13501fc4755131a80974c3fb66b24634",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/services/googleIdentity.ts",
+      "sha256": "8d3224469074657492ed56e8663447116a735fe89dad6214181d5678f8d32a3e",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/services/registrationConsent.ts",
+      "sha256": "4037ef8fcb7ed7164ed15ee283411e811888ecc70201b6c2a0bbfe9369fc9eb8",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/services/resendEmail.ts",
+      "sha256": "6a5b5671c6a376abf70ed03191a8c22e4355db48fee4d93c114da738a1118ebf",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/services/schemaReadiness.ts",
+      "sha256": "177b683c3f59a08b0fac5847a7f8f81c084660c0ff354fb4dc358788f4cdf074",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/services/sessionConfirmationEligibility.ts",
+      "sha256": "4a263b397ebe46dd4043cb36e410d2074f8f2747f5653a78acfc38721ae19e1e",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/services/sessionPolicy.ts",
+      "sha256": "6c21639f0070659047b854e0a951da0ff15d0f61a63a485b9dca9c29967d3184",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/services/skillCatalog.ts",
+      "sha256": "4535d78aa0f990602dcb7d226dfcd07c7f144ab6414707499dd80f7358494821",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/admin-readiness.test.ts",
+      "sha256": "db5a637170c94da212b457dc07202ea20d09950d51459cb1664cd18b59249ec0",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/assessment-collection.test.ts",
+      "sha256": "f8aa3c71c164d0683740bdf33b9ec29d553c763d1a611d6480a3857c89247b97",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/assessment-demo.test.ts",
+      "sha256": "50baf22657a83baed97c1618942082c5d6d0a450a66d82fbabe98178d37073d8",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/assessment-recovery.test.ts",
+      "sha256": "929eba8a64dbf7d0004724b73d9d84d9d5291f2783bebb8d0a7c480853af5f0a",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/ci-assessment-input.test.ts",
+      "sha256": "d21e679a5aafbb57d44fbb5329d331818d1741603fc539a03312df915774ad35",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/ci-isolation.test.ts",
+      "sha256": "d6a34651b026536fe5e7a9ad189aefb3dcf5b127787007c90af33b8665072e4f",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/confirmation-eligibility.test.ts",
+      "sha256": "815b9e062b6ac6c6969217ee26ed28169b59da2a8d3dead2c66a1e364acaf139",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/department-names.test.ts",
+      "sha256": "cc9d19296032afe7acd01cbba414a0b83c96720edc4b6a5f8ac308d97fe94dbb",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/draft-assessments.test.ts",
+      "sha256": "c9f638ef4754ff100c303b2c78f808d042d4aba6b17091a0b0236c2bfa462057",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/google-memory.test.ts",
+      "sha256": "a43894e916dbfc15c0375bd6e02304c191da62df00ea17653a496898d381827c",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/googleFixture.ts",
+      "sha256": "9896277cbaeabf0feee592ce5d302229a2aa911802a11e0c429fbc58513f0f8f",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/tests/institution-email.test.ts",
+      "sha256": "89ac06898308c29f66c9a6caa5ef61f5396163c29b32aa9be43bbdaee110a7d9",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/integration/academic-options.test.ts",
+      "sha256": "03763b8e00bf1c3e48d601b71e1cde92e218190695d2c171c2b97d19ae463223",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/tests/integration/api.test.ts",
+      "sha256": "2089a37e17a381ca32adde1d170202113e4b9087ab802ea4ca0154596160fea1",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/tests/integration/fixtureDatabase.ts",
+      "sha256": "a53ef98cff0d88954c443c5e512c859c825e162bbc994ee9ec97526918061b61",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/integration/four-blockers.test.ts",
+      "sha256": "c2de3e1285926f832102c81b09bc0fa5af41809cae0a394ab3a7d9b1556fb68e",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/integration/google-auth.test.ts",
+      "sha256": "244a73c2558c6493c947622d77f73ae62ac3f38645ed37ea58775a0786f63016",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/tests/integration/google-migration.test.ts",
+      "sha256": "6f4507f61eb5cfd8737bbcdea2641ec8aa9acd250d58aaa3310d8562b88d6d86",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/tests/integration/integrity.test.ts",
+      "sha256": "812a952981b8d928ff37b0eede0fe67f46acda85fa20a2baf612d0e0b03542b2",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/tests/integration/migration.test.ts",
+      "sha256": "b89b71dd73ad0a8821386ea0c7fa389ee6bfbc498f5e2f0012bc34b53e8d68cf",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/tests/integration/password-recovery.test.ts",
+      "sha256": "510456adff0f31712db22d494d86026465640afbb1625047b6fcdbc6bfac9d20",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/tests/integration/student-flow.test.ts",
+      "sha256": "187afa7e2e62de086160e836a6abe09947c2d7ec7c6d93231cff0b12d87d5f12",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/tests/leaderboard-eligibility.test.ts",
+      "sha256": "89a0192d58a8756677fc3090c4597bd4250002e7505027d92d2f5763e5cd2b5a",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/local-password-admin.test.ts",
+      "sha256": "c717167b023427f5f3a6919c11bdd0a2fd0e5eab6f5f9402a38aecf065093206",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/login-throttle.test.ts",
+      "sha256": "9e927ae41297d4505437e0bf69bb7fc99623dd8d6bae5f19ba2f0f6d523d4fdf",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/multi-student-pilot.test.ts",
+      "sha256": "efb06ffb297ac58f8768133bf67d718de696cb7996879a65ce5b112e5ad5b623",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/oauth-local.test.ts",
+      "sha256": "0e29f9ff521d4e4077e3fa94a8251929479ebfc2afe4f74c82942e080eccdb0e",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/production-preparation.test.ts",
+      "sha256": "2fe33e88395a5b48c099e3aeb5b384153d1fa3e9c083b6d01df3ddc3acafe9fe",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/replacement-allocation.test.ts",
+      "sha256": "f1e2acea001e2b2cb553ed6918d5847708fdbab85fbfd4f80521432f0d53ca22",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/resend-email.test.ts",
+      "sha256": "071e9aa4e0cea69a713aa9996d2a26a56fd08400673fdf24e6d148e883035268",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/rules.test.ts",
+      "sha256": "e24be5af45191767e091a8f366668c153a20bd0139828744bf756ab0c3d2a547",
+      "state": "modified"
+    },
+    {
+      "path": "knoxite-backend/tests/scheduling.test.ts",
+      "sha256": "7abad48c11f04d9bf31ea059b8dc4bef4bdaf4b83610f073d0e6b667ef122fe0",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/session-policy.test.ts",
+      "sha256": "5d129dab24b046eab4e7a48f9c36b689e5f012a8221fa7bba1b31d0c3923c630",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/skill-catalog.test.ts",
+      "sha256": "e7fe5fa63a0c62afa22736f8fbd2a9d06ab2f994a2c251f3bd76be15a0557c35",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/staging-preflight.test.ts",
+      "sha256": "7fae0fcf297f033e623f257ebd39e736f0d4f2fe83960449eec63e27ca706f29",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/synthetic-sandbox.test.ts",
+      "sha256": "6183cf3da975ea75eabae1f09bb86b17cf34c3ec9e13a41054168bbb80cdbfde",
+      "state": "untracked"
+    },
+    {
+      "path": "knoxite-backend/tests/thesis-alignment.test.ts",
+      "sha256": "8c8b72011cac6db442af115fabcf3278da4f2da3d8797514cfaf8309db9fe3d3",
+      "state": "untracked"
+    },
+    {
+      "path": "package.json",
+      "sha256": "4a4897cdb8d41cfba5b7e82efb8bbb23fefa03087d565379523daa3f552482a1",
+      "state": "modified"
+    },
+    {
+      "path": "playwright.sandbox.config.ts",
+      "sha256": "771d86dfda36d2642a06129a85e079e7277f2c830a08e9127d1143ebfecc4abf",
+      "state": "untracked"
+    },
+    {
+      "path": "src/app/App.tsx",
+      "sha256": "1cd254df85d3dcad800a3f4a2fdb5247c38024e9135b8969eeb4457414950d7b",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/components/AuthGuard.tsx",
+      "sha256": "669fdb569ab0478d3dbae247dd9b90c0e9cdc9adf26a20c46f3d731d1cbe7822",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/components/ExchangeSummary.tsx",
+      "sha256": "a29d3923721ee6947f46e3d7237459b93c959f4624ae09fcc346d803650d9cdc",
+      "state": "untracked"
+    },
+    {
+      "path": "src/app/components/GoogleSignIn.tsx",
+      "sha256": "2aa880fd2119712ce4d0081e41bc5dbc4c2a72e927fec997edab03b8d85b137d",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/components/MatchCard.tsx",
+      "sha256": "971fd432eb74705fec9158f20dee4fd89ec032b98973616c6e39207a284e0587",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/components/MatchResults.tsx",
+      "sha256": "f64954707ebde10d0474c89ea327f5c4878fccff78ef797068bc426b4d06233f",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/components/MetricPolicyNotice.tsx",
+      "sha256": "635811326559ce77ea6936f52f4deb5f90cc99ee8b3c44608875c810b5b5bc36",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/components/ReciprocalExchange.tsx",
+      "sha256": "bf38888b39e53334d86805b3545ccb45c3737c828f3191bff56b47029ab1fded",
+      "state": "untracked"
+    },
+    {
+      "path": "src/app/components/SessionGuardian.tsx",
+      "sha256": "f5253442b16737416480a6d71162f5de8c05b0872a7a2ff7a1966e0e005eec5f",
+      "state": "untracked"
+    },
+    {
+      "path": "src/app/components/SkillPresetInput.tsx",
+      "sha256": "2f3a1470ec8cc3789587da592a835164859f0076e30f4c718083abe61c1a5711",
+      "state": "untracked"
+    },
+    {
+      "path": "src/app/components/admin/AdminAnalytics.tsx",
+      "sha256": "753df444699ec18e6e77c22e64e9be69c03eae11bd7ebbe97a561a284040fb17",
+      "state": "untracked"
+    },
+    {
+      "path": "src/app/components/admin/AdminReports.tsx",
+      "sha256": "e8b97a22474a096d5323345d535221c150f60d4106ffe6c8e6c20c78c2fefaf2",
+      "state": "untracked"
+    },
+    {
+      "path": "src/app/components/admin/AdminShell.tsx",
+      "sha256": "d03c03e01be45ddd9c46671c6b309ee2a263e2e5dbaa8aa96037ea0963224e1b",
+      "state": "untracked"
+    },
+    {
+      "path": "src/app/components/admin/AdminUI.tsx",
+      "sha256": "f0b813f66e6be08f1c268189b3f0f7789a20a2fa69d44240e020ef6b9c6385fc",
+      "state": "untracked"
+    },
+    {
+      "path": "src/app/components/admin/AdminWorkspaces.tsx",
+      "sha256": "d513df2c319893abf3c794b7450d25d5d0ea4d3cde4f994d09bf1c9932152231",
+      "state": "untracked"
+    },
+    {
+      "path": "src/app/components/admin/AssessmentDirectory.tsx",
+      "sha256": "fce596c49e7b855705dd988e043384b23a661bc7936ddaa8fa1de0c4fb9ac197",
+      "state": "untracked"
+    },
+    {
+      "path": "src/app/components/ui/progress.tsx",
+      "sha256": "a097d4a5229f97b4a5346faf5e26a55252d06906c17b5bbee5476d01399b6100",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/lib/api.ts",
+      "sha256": "574436d87d884671ab13bcc27427bc238918af9c71b9c8ef3df340e09286950e",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/lib/assessmentDraft.ts",
+      "sha256": "bbc15c2c23e071420aed7b44512b93a5c1bcfb09e9216faa81d09e9146575eb9",
+      "state": "untracked"
+    },
+    {
+      "path": "src/app/lib/session.ts",
+      "sha256": "6216573d72c68192996577c65ab63e19d626ce3fc1e7b4374ed83b5d30dffe7a",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/lib/theme.ts",
+      "sha256": "e97af94b9a0b7b9a0aa494273a53a40a8762432317e4124c419035c2e650bd03",
+      "state": "untracked"
+    },
+    {
+      "path": "src/app/lib/useLiveSwap.ts",
+      "sha256": "276c68cf7e2690687b5d0a7baa4266d24db3ca52fa22abe9e4e319050a2db660",
+      "state": "untracked"
+    },
+    {
+      "path": "src/app/pages/AdminDashboardPage.tsx",
+      "sha256": "bbba0b291a915741a73d766e93adad24ed1922588c82caf8e38aa072fc31915f",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/AnalyticsPage.tsx",
+      "sha256": "102b8397cc7cbf1da176ed2959c037171fde861d39f2b1a29ab2e3f717b4ac12",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/AssessmentAdminPage.tsx",
+      "sha256": "f0189de24e8e3db0aeb67f3acd283b0bad0143d307423a6f8e0765cd0ad31099",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/AssessmentPage.tsx",
+      "sha256": "d1766c120672ea2cfb356c01331c4ecf19d6e6ff2a87214f06d5e5b9e175c43e",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/CalendarPage.tsx",
+      "sha256": "d21e80c154409173068b20d1e8b00cf9a91163fb2d43ace0a80ff40b0515353e",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/ChatPage.tsx",
+      "sha256": "ef12012b79e19ef485ff1d7cf5e9563b19eca20d14fa521dcf2373abf111da77",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/CommunityForumPage.tsx",
+      "sha256": "afe7ab6a24314df9800c17f3d0047a4e46e31169fe446c9587a890e0112fef4c",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/DashboardPage.tsx",
+      "sha256": "80f339ab6167fa459f4e23e177ab556648d56af5856ce8a744053b949add3e46",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/IntegrityAdminPage.tsx",
+      "sha256": "8ef69421d2af747ddb3a1745dca644498ea3b35f6f529b6fbcbe89aa733c39c3",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/KnoxHubPage.tsx",
+      "sha256": "ccc34d9c37847975315225aaed76e968304d806191ac3017e0263da05d54fabf",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/LeaderboardPage.tsx",
+      "sha256": "35b7e22c9a1003a5dea9fd396682bb3ae5a3fd4460e4775d03ef98bb80432c7c",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/LoginPage.tsx",
+      "sha256": "80889df66a7ca0f9a2d8c3bc93346dcc33a4bcfd24bf2f7935c66468d3f02622",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/MySkillsPage.tsx",
+      "sha256": "1ba45ec97de8145f08fd6ca44fe52b158701ace2f4a64b8687a055255b90497c",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/NotificationPage.tsx",
+      "sha256": "54721c7f4ff624976b08181c2b8fdde290fa0ca34a223c0cd5d3734ae1f2e6d2",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/PostDetailsPage.tsx",
+      "sha256": "cf69c2a04d205cd4ba87cfb623fcfbfda9e0345e9148ee19b2b2d165b1e63d90",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/PreviewPage.tsx",
+      "sha256": "3a9aff5e6d4fbceb5f2f528d8afb8734c4205b8578bcf1b04f86b0cbc38e0e9d",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/ProfilePage.tsx",
+      "sha256": "8b11bea109fcac3e2a5a448fd33d08be601104d2ca50587ed57b043032e60c47",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/PublicProfilePage.tsx",
+      "sha256": "5ed9eae6f964388dd40e6cc0b99880a64b18c35737f54f315dc5b4fd62f36db0",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/ReportUserPage.tsx",
+      "sha256": "30b9de4a47765858bf9d2b0f79055f0e0dfa466fed90119438cb96265af09d03",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/ReputationPage.tsx",
+      "sha256": "1e8f0eb0cf1ead117abf8544ed0d33e57279dc6c7f185129a38dad49d0d20ac2",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/SignupPage.tsx",
+      "sha256": "b7d598a982482d1707afce6eda216aa02614c61e88c96bcbd80ae53d94ee141f",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/SwapAgreementPage.tsx",
+      "sha256": "a968ca0e68fad94ae4583468f3ebd0391ba63b46cfaa4d19f69317667a45ecec",
+      "state": "modified"
+    },
+    {
+      "path": "src/app/pages/SwapDetailsPage.tsx",
+      "sha256": "f708c882bf21b8ee2e558cc548012ece0cb8f71b683a6b4f4f782ae10a5ce831",
+      "state": "modified"
+    },
+    {
+      "path": "src/config.ts",
+      "sha256": "d1efa6d1ef858041fe9a6f2dfcfc3c801621d59662628e6fae85c02732103953",
+      "state": "modified"
+    },
+    {
+      "path": "src/main.tsx",
+      "sha256": "0f21e2d2bc9eb04d34f094236c79ddc31c933f72ea32ee8e6f6bc8315cae1f02",
+      "state": "modified"
+    },
+    {
+      "path": "src/styles/admin.css",
+      "sha256": "af1964bc755a73183faefb9ab0d02030d81239239f2a70f00a595646a564cca1",
+      "state": "untracked"
+    },
+    {
+      "path": "src/styles/index.css",
+      "sha256": "3db8214e5d757530fc2507e79d3a1e6ddad6a366bfee5e1100e68bb21fd9e97e",
+      "state": "modified"
+    },
+    {
+      "path": "src/styles/student-surface.css",
+      "sha256": "8c897c838adbfc99819e2efb08705a50686d76c354e44bcda3dcb34578dc8354",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/browser/account-recovery.spec.ts",
+      "sha256": "24b79721df7a1e30a142a19d25593541c34d52cf6610b239583775a76ba057f0",
+      "state": "modified"
+    },
+    {
+      "path": "tests/browser/admin-console.spec.ts",
+      "sha256": "2f6ca7755f401dc7c4f6b4d553ccbbf7f6617e7a4cc904a30debef94bd587981",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/browser/assessment-recovery.spec.ts",
+      "sha256": "ea80bdd95e525e8414615332daebda82915a6afdbe78d9f7d5557fbb4a612a8e",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/browser/google-auth.spec.ts",
+      "sha256": "a3e51734efc46be313b9a9b7e57175861c9bb9f5e14798204185e37c3c5020e6",
+      "state": "modified"
+    },
+    {
+      "path": "tests/browser/oauth-inspection.spec.ts",
+      "sha256": "7c99e1895824b1f32b36aea9c1ddd20d54a4af8893b9c3dc6bfc1408d1afea53",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/browser/preset-skills.spec.ts",
+      "sha256": "32fccbefc9b344831d35625eabe1246117a8541952cdd564c09ef448d842640f",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/browser/session-security.spec.ts",
+      "sha256": "1216620fc57292974bbbee16910a23fc2ebf73edb39923fc3883fe314df635c8",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/browser/session-timeouts.spec.ts",
+      "sha256": "0d6f865a3f9884f1219e466f8b6e80bb650fcc2224b6bfc844dde7e6140107e8",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/browser/student-ui.spec.ts",
+      "sha256": "12418ce918c983c79da902f69a9ff3952386ee9426c36c005c6bb33af69e88c1",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/browser/surface-scheduling.spec.ts",
+      "sha256": "b658a0e6184fe01484aa50ca2d5f670194aa617a573a3e3d8f1b172995c80569",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/browser/workflows.spec.ts",
+      "sha256": "32600bdcef70a16e682536dbdcbe485e67b8b616331089b02e0e98dcc61d2591",
+      "state": "modified"
+    },
+    {
+      "path": "tests/sandbox/account-switching.spec.ts",
+      "sha256": "2818f91a6cf1e8638022c21ce63b16a07219d0fc1032fdc586904757af32133b",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/admin-readiness.spec.ts",
+      "sha256": "952cc46bf8bf6bc135605bf99d0a62aae01322cea3c6389c544ece3085db1b92",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/assessment-activation.spec.ts",
+      "sha256": "d786c59d8bff166e7b327d56f6107d0f05fc8f8165bf08fea94824e6f4fe5dc5",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/assessment-collection.spec.ts",
+      "sha256": "70e2537bd186c8dd5ef597a5f8fd93a8e9cc9451d7b9c9392d8a56c1696da2e5",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/assessment-isolation.ts",
+      "sha256": "bd07327ca67c8f56b5970f27a385c11861616b54dc19a600a0859d5a88b2c450",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/assessment-recovery.spec.ts",
+      "sha256": "c62f2d2c455769c216efbc8e1c3318351a632e0cfc4926559d1e048ac7efde42",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/authentication.spec.ts",
+      "sha256": "a7938a7ae206c3a96442f1ae65fac1664dfcb803ec324d6ac9bc4eb85c0d08b3",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/lifecycle.spec.ts",
+      "sha256": "ba28f9f36dc0d79642375888bd569ba4f74f099c2b2673e21aad2528bbac31d3",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/local-oauth-admin.spec.ts",
+      "sha256": "36c172a06b856bbfd9fd1973fc521290aae6ab9438e7725867afb4b4140c0c6f",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/persistent-assessments.spec.ts",
+      "sha256": "6b5d74eb3ee7ada4e2b2bef23d086d1190e792565854419ad75d2e83c6588dec",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/preset-catalog.spec.ts",
+      "sha256": "662707fbf70a906528e12636ff574c2c87588c550f64c49975805b337dd21f46",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/production-auth.spec.ts",
+      "sha256": "fd47dc5e4c62241dd8cf1582d784f99b74900285455aed79036d9c6e3df93b16",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/profiles.spec.ts",
+      "sha256": "b2abdaa1661b8c03f4dda7fec0c41b4fbf17592e9b463a58b705cfa11b4274a3",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/replacement.spec.ts",
+      "sha256": "ba90a0e41df706c98ee8057392fbdfc4f79b3f40cf86e6456036ec07493758d9",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/state.ts",
+      "sha256": "7308f18324b8d05545b076f3d0b1929b8ffdc08ba03b5ef2433657e99f397e6b",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/student-lifecycle.spec.ts",
+      "sha256": "aa0dc768d1cc98ac37c0e4403c1e8dca911af58b2decbf8b950c8e82f2362d39",
+      "state": "untracked"
+    },
+    {
+      "path": "tests/sandbox/wrmr-lifecycle.spec.ts",
+      "sha256": "b8a5c0d72789840fb2785d2eeeaa055975b77ad80b138498bf368a0c4fdb6d17",
+      "state": "untracked"
+    },
+    {
+      "path": "tools/build_assessment_review_package.py",
+      "sha256": "618bd0ddbfc41e91c06a602c2896bc5092ac83ad825ccf4316de68eb2d2153f7",
+      "state": "untracked"
+    },
+    {
+      "path": "tools/verify_draft_assessments.py",
+      "sha256": "0d992ec311ce461e38fe6a9570bd1abdf2e8483cc0ef1d416d8e280685c0d732",
+      "state": "untracked"
+    },
+    {
+      "path": "tools/verify_javascript_draft.cjs",
+      "sha256": "37abbaaddc830b220081ad432c0a25185c3d25fc0d74469fb267e7b8e4332333",
+      "state": "untracked"
+    },
+    {
+      "path": "tools/verify_technology_drafts.py",
+      "sha256": "6be888a5c30c8e6ed6ad5a9952b870ac69872f6f885f6bce0689d9a51e987816",
+      "state": "untracked"
+    },
+    {
+      "path": "vercel.json",
+      "sha256": "fa70c2bfb6491307f13689672d92ddca0c886fb504b895cc41c7070fdeca053d",
+      "state": "untracked"
+    }
+  ],
+  "mainCommit": "7065ebf60b3c966c72bcca24c24b15f447b6490d",
+  "hashScope": "Raw local working-tree bytes before Git line-ending normalization; record the final Git commit SHA separately after authorization."
+}

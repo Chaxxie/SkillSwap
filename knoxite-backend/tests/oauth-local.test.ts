@@ -73,6 +73,60 @@ test("mocked local inspection binds origin, browser proof, nonce and single use 
   } finally { server.close(); await once(server, "close"); }
 });
 
+test("local inspection throttles matched routes independently across URL variants", async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  const browserProof = randomBytes(32).toString("base64url");
+  const browserProofHash = createHash("sha256").update(browserProof).digest("hex");
+  let nonce: string;
+  const app = local.inspectionApp(env, async () => ({
+    iss: "https://accounts.google.com", aud: env.GOOGLE_CLIENT_ID, sub: "synthetic-subject",
+    email: "aasample1234lag@student.fatima.edu.ph", email_verified: true, hd: "observed.fixture.example",
+    iat: Math.floor(now / 1000), exp: Math.floor(now / 1000) + 3600, nonce,
+  }));
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = server.address();
+  assert.ok(address && typeof address === "object");
+  const post = async (path: string, body: unknown) => {
+    const response = await fetch(`http://127.0.0.1:${address.port}${path}`, {
+      method: "POST",
+      headers: { Origin: env.PUBLIC_APP_URL, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    return { status: response.status, retryAfter: response.headers.get("Retry-After"), body: await response.json() };
+  };
+  try {
+    const challenge = await post("/challenge", { browserProofHash });
+    assert.equal(challenge.status, 200);
+    nonce = challenge.body.nonce;
+    for (let i = 1; i < 10; i++) {
+      assert.equal((await post(i % 2 ? "/CHALLENGE/" : "/challenge", { browserProofHash })).status, 200);
+    }
+    const limitedChallenge = await post("/CHALLENGE/", { browserProofHash });
+    assert.equal(limitedChallenge.status, 429);
+    assert.equal(limitedChallenge.retryAfter, "900");
+
+    const inspection = { id: challenge.body.id, browserProof, credential: "synthetic-google-credential" };
+    assert.equal((await post("/INSPECT/", inspection)).status, 200);
+    for (let i = 1; i < 10; i++) {
+      assert.equal((await post(i % 2 ? "/inspect" : "/INSPECT/", inspection)).status, 422);
+    }
+    const limitedInspection = await post("/inspect", inspection);
+    assert.equal(limitedInspection.status, 429);
+    assert.equal(limitedInspection.retryAfter, "900");
+
+    now += 15 * 60_000;
+    const freshChallenge = await post("/CHALLENGE/", { browserProofHash });
+    assert.equal(freshChallenge.status, 200);
+    nonce = freshChallenge.body.nonce;
+    assert.equal((await post("/INSPECT/", { ...inspection, id: freshChallenge.body.id })).status, 200);
+  } finally {
+    server.close();
+    await once(server, "close");
+  }
+});
+
 test("pilot configuration is local-only, exact-account, private and fail-closed before activation", () => {
   const { loadConfig, pilotAccountAllowed } = require("../lib/config");
   const account = { email: "  AaSample1234lag@student.fatima.edu.ph  " };

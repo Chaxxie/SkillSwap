@@ -1,0 +1,32 @@
+{
+  "scope": "knoxite-railway-staging-backup",
+  "database": "railway",
+  "serverUuid": null,
+  "caSha256": null,
+  "leafSha256": null,
+  "expiresAt": null,
+  "authorization": {
+    "confirmed": false,
+    "reviewer": null,
+    "reviewedAt": null,
+    "evidence": null
+  },
+  "objects": {
+    "confirmed": false,
+    "reviewer": null,
+    "reviewedAt": null,
+    "evidence": null,
+    "completeVisibility": false,
+    "events": null,
+    "triggers": null,
+    "routines": null
+  },
+  "writers": {
+    "confirmed": false,
+    "reviewer": null,
+    "reviewedAt": null,
+    "evidence": null,
+    "suspended": false,
+    "inventory": []
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "format": 1,
+  "scope": "flexible-session-agreements-staging-preparation",
+  "baseCommit": "de7ec03196e8ba1d28d0b9fe34b91cefd9ea13a0",
+  "hostedAccessPerformed": true,
+  "featureFiles": [
+    "src/app/pages/SwapAgreementPage.tsx",
+    "src/app/pages/CalendarPage.tsx",
+    "src/app/components/ExchangeSummary.tsx",
+    "knoxite-backend/routes/swaps.ts",
+    "knoxite-backend/routes/sessions.ts",
+    "knoxite-backend/lib/scheduling.ts",
+    "knoxite-backend/services/sessionConfirmationEligibility.ts",
+    "knoxite-backend/services/schemaReadiness.ts",
+    "knoxite-backend/prisma/schema.prisma",
+    "knoxite-backend/prisma/release/schema.prisma",
+    "knoxite-backend/prisma/release/migrations/20261121000000_flexible_session_ranges/migration.sql",
+    "knoxite-backend/scripts/release-preflight.ts",
+    "knoxite-backend/development/fourBlockersEnvironment.cjs",
+    "knoxite-backend/tests/scheduling.test.ts",
+    "knoxite-backend/tests/flexible-sessions.test.ts",
+    "knoxite-backend/tests/integration/four-blockers.test.ts",
+    "tests/browser/surface-scheduling.spec.ts",
+    "tests/browser/flexible-sessions.spec.ts",
+    "docs/FLEXIBLE_SESSION_AGREEMENTS.md"
+  ],
+  "requiredUiDependencies": [
+    "src/app/components/PageSkeleton.tsx",
+    "src/app/components/ui/skeleton.tsx"
+  ],
+  "files": [
+    {
+      "path": "src/app/pages/SwapAgreementPage.tsx",
+      "sha256": "9e27436fda2f357a80ebcc32e0dbef4fe08f0e4b2ebdc939fb9947a9d816f0e8"
+    },
+    {
+      "path": "src/app/pages/CalendarPage.tsx",
+      "sha256": "b96a127aff7dda6390be07d30504796076d194cbfb33a73382fcde7561964215"
+    },
+    {
+      "path": "src/app/components/ExchangeSummary.tsx",
+      "sha256": "ca3242ba6853264c1045206f4c54b4875aabc2c4efe65b3a356def91e121a75b"
+    },
+    {
+      "path": "knoxite-backend/routes/swaps.ts",
+      "sha256": "2f57aaabfc4ae3a621b715ffc321503d3f83f1303085923e94ce635fbd553115"
+    },
+    {
+      "path": "knoxite-backend/routes/sessions.ts",
+      "sha256": "8c87c24b9568a86c32cde8d9cfaa9992e3ea97094d2721d95fee079e807ace09"
+    },
+    {
+      "path": "knoxite-backend/lib/scheduling.ts",
+      "sha256": "5c85f3ae6119b84850d289949d86e11867a78c8755ec8b4d38f179a8941b5bfc"
+    },
+    {
+      "path": "knoxite-backend/services/sessionConfirmationEligibility.ts",
+      "sha256": "1a83d6068bda3568a95200e44cd64dd3d9327256070f2c51af5980916f353be6"
+    },
+    {
+      "path": "knoxite-backend/services/schemaReadiness.ts",
+      "sha256": "8a1b6a1f0a98a20aac4ad04a250ff6fa5eefeac4ef470374c3cc550b104b9113"
+    },
+    {
+      "path": "knoxite-backend/prisma/schema.prisma",
+      "sha256": "36835241aea0b6df5a0779f0c1bf7f958e9929158c0d1ccab9a8b9c14b7944d5"
+    },
+    {
+      "path": "knoxite-backend/prisma/release/schema.prisma",
+      "sha256": "d839416b7cef9382a23ee65aaa3457d0bd45a60b00bba783faeedc2d17ee4454"
+    },
+    {
+      "path": "knoxite-backend/prisma/release/migrations/20261121000000_flexible_session_ranges/migration.sql",
+      "sha256": "623cbcee093ccad1468558e314e0c73fd3ce7456ecbcae4735a757e9c49ef718"
+    },
+    {
+      "path": "knoxite-backend/scripts/release-preflight.ts",
+      "sha256": "af8e8dd0bf86f2cd98386ccdfca67a03f6b79c417f75123ffbb4d29694faa7f8"
+    },
+    {
+      "path": "knoxite-backend/development/fourBlockersEnvironment.cjs",
+      "sha256": "ca7bb0ec2e65899f3c1c82f3248d189f7d9cf8af3058ed557ea072702724f86d"
+    },
+    {
+      "path": "knoxite-backend/tests/scheduling.test.ts",
+      "sha256": "340870fdbe6f1d47fba57b63f6b320583e263c58ac3ca72a3e7e2086524c7dfb"
+    },
+    {
+      "path": "knoxite-backend/tests/flexible-sessions.test.ts",
+      "sha256": "1a4f71d00d2b7c57b6c781355c34b525153186ce5bf78b722ffc6a71d198cf11"
+    },
+    {
+      "path": "knoxite-backend/tests/integration/four-blockers.test.ts",
+      "sha256": "b1dd081f6963241f8888316a16daa848e16862a92aec7636232bca22e621a89b"
+    },
+    {
+      "path": "tests/browser/surface-scheduling.spec.ts",
+      "sha256": "d51b05e324e285747ae327c5c0a030de464c72b0921f73efe773b9de5d791735"
+    },
+    {
+      "path": "tests/browser/flexible-sessions.spec.ts",
+      "sha256": "13ea5895f3ad0cab683e6f3e06630544ef837c8bb552319e20e3ce951eb1b662"
+    },
+    {
+      "path": "docs/FLEXIBLE_SESSION_AGREEMENTS.md",
+      "sha256": "7a86de883240ed6e5472ced852c11cd749e551c335057e20f29be6ae423aef44"
+    },
+    {
+      "path": "src/app/components/PageSkeleton.tsx",
+      "sha256": "38d49f329405b278241cf3ce1d551f9b845224fce715c578fd888a21e11856fe"
+    },
+    {
+      "path": "src/app/components/ui/skeleton.tsx",
+      "sha256": "5338e3c7c546d5e77be89642f3f917214f0e45e2cf7b3b6733f27eb3e3334778"
+    }
+  ],
+  "operatorRunbook": "docs/FLEXIBLE_SESSION_STAGING_RELEASE.md",
+  "manifestPath": "docs/deployment/FLEXIBLE_SESSION_RELEASE_MANIFEST.json",
+  "notes": [
+    "No files staged or committed.",
+    "Full selected agreement/calendar files include their existing loader changes; PageSkeleton and reduced-motion primitive are therefore required.",
+    "Unrelated UI/legal, temporary verification/provisioning, private configuration and lib/config.ts changes are excluded.",
+    "Recheck hashes after any edits; this manifest does not authorize a push or deployment."
+  ],
+  "operatorDocumentation": [
+    {
+      "path": "docs/FLEXIBLE_SESSION_STAGING_RELEASE.md",
+      "sha256": "8d3afb16c912223218c10b99e1492f46e53ea46f4207371684f975da81cb5fbb"
+    },
+    {
+      "path": "docs/deployment/flexible-session-inspection.sql",
+      "sha256": "60ce9e2ef37a4891d93e80df42e8ebd391cb9e35f69506509d0454686cd6b9da"
+    },
+    {
+      "path": "docs/deployment/flexible-session-preservation.sql",
+      "sha256": "8282c70a93b2157b970c2a1f642f809ed75adec2ddae3ec809dbb0c223fce739"
+    }
+  ],
+  "manifestSelfHashExcluded": true,
+  "hostedAccessScope": "2026-11-22 explicitly authorized read-only Railway metadata/counts and strict-TLS identity checks only; no hosting-dashboard access or writes",
+  "backupReadiness": {
+    "checkedOn": "2026-11-22",
+    "ready": false,
+    "sourceVersion": "8.4.13",
+    "baselineChecksumVerified": true,
+    "flexibleMigrationApplied": false,
+    "strictPrismaAndNativeClientTlsVerified": true,
+    "applicationGrantsScoped": true,
+    "baseTables": 31,
+    "counts": {
+      "Swap": 3,
+      "SwapSession": 2,
+      "SessionConfirmation": 2,
+      "Review": 2
+    },
+    "requireSecureTransport": "OFF - owner-intentional; unchanged; reopening security gate",
+    "eventScheduler": "ON - owner-complete object inventory required",
+    "writerFenceConfirmed": false,
+    "realDataBackupCreated": false,
+    "realDataRestored": false,
+    "encryptedVolumeRequired": false,
+    "encryptedFileWorkflowTested": true,
+    "objectInventoryStatus": "OWNER_CONFIRMED_INCOMPLETE"
+  },
+  "backupOperatorFiles": [
+    {
+      "path": "knoxite-backend/development/encryptedStagingBackup.cjs",
+      "sha256": "b35f64f92dbf30c7a22a4ef2fb21eb77a5a9c961f298a4997800a79ec2175b64"
+    },
+    {
+      "path": "knoxite-backend/development/encryptedStagingBackup.test.cjs",
+      "sha256": "13807a26fe0ba49aae2ef7bda6064270a08d2c10e1510f9788c01a8b75a34460"
+    },
+    {
+      "path": "docs/deployment/staging-owner-inventory.sql",
+      "sha256": "06b75eff5374dc8299ccbf41c821e3c959de3037a673110ac5fa36cddc553510"
+    },
+    {
+      "path": "docs/deployment/staging-encrypted-backup-approval.example.json",
+      "sha256": "1fd1217e410cd7e343f86ca5dd0bf3ed7cf68298a7d90e13ff086ac445fde095"
+    }
+  ],
+  "encryptedBackupPreparation": {
+    "checkedOn": "2026-11-22",
+    "railwayAccessThisTask": false,
+    "syntheticEncryptionAndRestoreTests": 10,
+    "ciIsolationTests": 2,
+    "additionalAuthorizationGateRerunPassed": true,
+    "newDependencies": 0,
+    "realBackupCreated": false,
+    "realDataRestored": false,
+    "ownerKeyCreated": false,
+    "operatorOutputPreparationPerformed": false,
+    "sourceHelperChange": "Opt-in private-ACL/no-log/read-only/tmpfs/no-container-swap fixture mode only; default behavior unchanged",
+    "keyCustody": "Passphrase-wrapped random AES-256 key; owner must retain separately",
+    "inventory": "Unknown until genuinely reviewed by an authorized owner; no zero assumptions"
+  }
+}
