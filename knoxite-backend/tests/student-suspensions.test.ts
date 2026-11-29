@@ -29,6 +29,46 @@ test("suspension reasons, durations and bounded explanations are validated witho
   for (const reason of Object.keys(suspensionReasons)) for (const durationDays of [1, 3, 7, 14, 30]) assert.equal(suspensionInput({ ...input, reason, durationDays, ...(reason === "OTHER" ? { reasonExplanation: "Synthetic other reason" } : {}) }).durationDays, durationDays);
   for (const patch of [{ reason: undefined }, { reason: "PERMANENT_BAN" }, { reason: "__proto__" }, { durationDays: undefined }, { durationDays: 0 }, { durationDays: 2 }, { durationDays: "7" }, { durationDays: 365 }, { reason: "OTHER" }, { reason: "OTHER", reasonExplanation: " " }, { studentExplanation: " " }, { studentExplanation: "x".repeat(2001) }, { privateNotes: "x".repeat(2001) }, { administratorId: "forged" }, { startsAt: "2000-01-01" }, { expiresAt: "2099-01-01" }]) assert.throws(() => suspensionInput({ ...input, ...patch }), /./);
 });
+
+test("hourly requests require one exact supported minute value and bind it to the preview", async () => {
+  const { durationDays, ...terms } = input;
+  for (const durationMinutes of [undefined, null, 0, -60, 60.5, "60", 90, 1440, Infinity]) {
+    assert.throws(() => suspensionInput({ ...terms, durationMinutes }), /Select 1 hour/);
+  }
+  assert.throws(() => suspensionInput({ ...input, durationMinutes: 60 }), /Select 1 hour/);
+  assert.throws(() => suspensionInput({ ...terms, durationDays: null, durationMinutes: 60 }), /Select 1 hour/);
+  const f = fixture();
+  const review = await previewStudentSuspension(f.db, config, f.authority, "student", { ...terms, durationMinutes: 60 });
+  for (const changed of [{ ...terms, durationMinutes: 180 }, { ...terms, durationDays }]) {
+    await assert.rejects(() => suspendStudent(f.db, config, f.authority, "student", { ...changed, confirmationToken: review.confirmationToken }), /changed or expired/);
+  }
+  assert.equal(f.state().records.length, 0);
+});
+
+test("every supported duration starts at confirmation and expires at its exact deadline", async t => {
+  const start = Date.parse("2026-11-29T07:45:00Z");
+  const { durationDays, ...terms } = input;
+  t.mock.timers.enable({ apis: ["Date"], now: start });
+  const durations = [[{ durationMinutes: 60 }, 60], [{ durationMinutes: 180 }, 180],
+    ...[1, 3, 7, 14, 30].map(days => [{ durationDays: days }, days * 1440])] as [Record<string, number>, number][];
+  for (const [duration, minutes] of durations) {
+    t.mock.timers.setTime(start);
+    const f = fixture(), request = { ...terms, ...duration };
+    const review = await previewStudentSuspension(f.db, config, f.authority, "student", request);
+    t.mock.timers.setTime(start + 90_000);
+    const { suspension } = await suspendStudent(f.db, config, f.authority, "student", { ...request, confirmationToken: review.confirmationToken });
+    assert.equal(+suspension.startsAt, start + 90_000);
+    assert.equal(+suspension.expiresAt, +suspension.startsAt + minutes * 60_000);
+    assert.equal(suspension.durationDays, duration.durationDays ?? null);
+    assert.equal(suspension.durationMinutes, duration.durationMinutes ?? null);
+    const user = f.state().users[1];
+    await reconcileStudentSuspension(f.tx, user, new Date(+suspension.expiresAt - 1));
+    assert.equal(user.isSuspended, true);
+    await reconcileStudentSuspension(f.tx, user, suspension.expiresAt);
+    assert.equal(user.isSuspended, false);
+    assert.equal(+f.state().sessions[1].revokedAt, +suspension.startsAt);
+  }
+});
 test("server confirmation binds the account, administrator session and explanations without fixing suspension dates", async () => {
   const f = fixture(), q = await previewStudentSuspension(f.db, config, f.authority, "student", input);
   assert.equal((q as any).startsAt, undefined); assert.equal((q as any).expiresAt, undefined); assert.ok(Math.abs(+q.reviewedAt - Date.now()) < 1000); assert.equal(f.state().records.length, 0);
@@ -76,10 +116,10 @@ test("suspension creation defaults off, malformed controls fail closed and disab
 });
 test("recovery launcher forces creation off before startup and refuses missing or incompatible compiled artifacts",()=>{
   const source=readFileSync(resolve("scripts/start-suspension-recovery.cjs"),"utf8");
-  for(const protocol of [undefined,1,2]){
+  for(const protocol of [undefined,1,2,3]){
     const processStub:any={env:{SUSPENSION_CREATION_ENABLED:"true"}},calls:string[]=[];
     runInNewContext(source,{process:processStub,console:{error:()=>{}},require:(name:string)=>{calls.push(name);if(name==="dotenv/config"){processStub.env.SUSPENSION_CREATION_ENABLED="true";return{};}assert.equal(processStub.env.SUSPENSION_CREATION_ENABLED,"false");return name.endsWith("studentSuspensions.js")?{SUSPENSION_PROTOCOL_VERSION:protocol}:{};}});
-    assert.equal(calls.includes("../dist/index.js"),protocol===2);assert.equal(processStub.exitCode,protocol===2?undefined:1);
+    assert.equal(calls.includes("../dist/index.js"),protocol===3);assert.equal(processStub.exitCode,protocol===3?undefined:1);
   }
 });
 test("confirmation expires at two minutes and changed/revoked administrator authority cannot act", async t => {
@@ -113,8 +153,8 @@ test("student notice is an allowlisted view that omits private notes, actors and
   assert.deepEqual(Object.keys(notice).sort(), ["legacy", "reason", "reasonExplanation", "explanation", "startsAt", "expiresAt"].sort()); assert.equal(notice.reason, suspensionReasons.SPAM_MISUSE); assert.equal(notice.explanation, input.studentExplanation); assert.ok(!JSON.stringify(notice).includes(input.privateNotes));
 });
 test("startup refuses missing suspension storage or ownership columns without attempting a migration", async () => {
-  for (const missing of ["StudentSuspension", "activeSuspensionId"]) {
+  for (const missing of ["StudentSuspension", "activeSuspensionId", "durationMinutes"]) {
     const db:any={$queryRaw:async(parts:TemplateStringsArray)=>{const sql=String(parts);return[{count:sql.includes(missing)?0n:/actualCompletedAt|activeSuspensionId/.test(sql)?1n:2n}];}};
-    await assert.rejects(()=>assertRuntimeSchema(db,config),/Temporary suspension schema/);
+    await assert.rejects(()=>assertRuntimeSchema(db,config),/(?:Temporary|Hourly) suspension schema/);
   }
 });

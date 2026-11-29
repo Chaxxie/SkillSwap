@@ -4,10 +4,10 @@
 try {
   require("dotenv/config");
   process.env.SUSPENSION_CREATION_ENABLED = "false";
-  if (require("../dist/services/studentSuspensions.js").SUSPENSION_PROTOCOL_VERSION !== 2)
+  if (require("../dist/services/studentSuspensions.js").SUSPENSION_PROTOCOL_VERSION !== 3)
     throw new Error("Unsupported suspension protocol");
   require("../dist/index.js");
 } catch {
-  console.error("Recovery startup refused: use a complete reviewed suspension-protocol-2 build. No legacy fallback was started.");
+  console.error("Recovery startup refused: use a complete reviewed suspension-protocol-3 build. No legacy fallback was started.");
   process.exitCode = 1;
 }

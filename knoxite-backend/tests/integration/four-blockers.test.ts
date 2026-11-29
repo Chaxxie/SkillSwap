@@ -294,6 +294,7 @@ test("exact flexible migration preserves historical agreements, schedules, ackno
     await old.$disconnect();
     infrastructure.cli(target,["db","execute","--file","prisma/release/migrations/20261123000000_moderation_and_report_evidence/migration.sql","--schema","prisma/release/schema.prisma"]);
     infrastructure.cli(target,["db","execute","--file","prisma/release/migrations/20261126000000_temporary_student_suspensions/migration.sql","--schema","prisma/release/schema.prisma"]);
+    infrastructure.cli(target,["db","execute","--file","prisma/release/migrations/20261129000000_hourly_student_suspensions/migration.sql","--schema","prisma/release/schema.prisma"]);
     assert.equal(infrastructure.schemaDiff(target,"prisma/release/schema.prisma"),0);
     assert.equal(await old.adminAudit.count(),0);assert.equal(await old.reportEvidence.count(),0);
     const preserved=await snapshot();preserved.User=preserved.User.map(({activeSuspensionId,...row}:any)=>row);preserved.SessionConfirmation=preserved.SessionConfirmation.map(({actualCompletedAt,...row}:any)=>row);preserved.SwapSession=preserved.SwapSession.map(({endsAt,...row}:any)=>row);assert.deepEqual(preserved,before);

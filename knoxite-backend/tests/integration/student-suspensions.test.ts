@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, symlinkSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import bcrypt from "bcrypt";
 import { PrismaClient } from "@prisma/client";
@@ -17,6 +17,8 @@ import { HttpError } from "../../lib/http";
 import { requireOwnedFixtureDatabase } from "./fixtureDatabase";
 const infrastructure = require("../../../development/fourBlockersEnvironment.cjs");
 const digest = (v: unknown) => createHash("sha256").update(JSON.stringify(v, (_k, value) => typeof value === "bigint" ? value.toString() : value)).digest("hex");
+const dailyMigration = "20261126000000_temporary_student_suspensions";
+const hourlyMigration = "20261129000000_hourly_student_suspensions";
 
 test("temporary suspensions: authoritative authentication, concurrency, expiry and preservation on disposable MySQL", async t => {
   const db = new PrismaClient({ datasources: { db: { url: requireOwnedFixtureDatabase() } } });
@@ -136,6 +138,37 @@ test("temporary suspensions: authoritative authentication, concurrency, expiry a
       await db.user.update({where:{id:users[1].id},data:{isSuspended:true}});const legacy=await call("/auth/login",403,"POST",undefined,{email:users[1].email,password});assert.equal(legacy.details.suspension.expiresAt,null);assert.equal(legacy.details.suspension.reason,null);assert.equal(await db.studentSuspension.count({where:{userId:users[1].id}}),0);
       assert.equal(await snapshot(),before); assert.equal(config.reportEvidence,undefined);
     });
+    await t.test("an hourly suspension blocks access until the exact server deadline", async () => {
+      const { durationDays, ...terms } = input;
+      const request = { ...terms, durationMinutes: 60 };
+      const login = await call("/auth/login", 200, "POST", undefined, { email: users[0].email, password });
+      const review = await call(endpoint + "/preview", 200, "POST", admin, request);
+      await call(endpoint, 409, "POST", admin, { ...request, durationMinutes: 180, confirmationToken: review.confirmationToken });
+      const { suspension } = await call(endpoint, 201, "POST", admin, { ...request, confirmationToken: review.confirmationToken });
+      assert.equal(suspension.durationDays, null);
+      assert.equal(suspension.durationMinutes, 60);
+      assert.equal(Date.parse(suspension.expiresAt) - Date.parse(suspension.startsAt), 60 * 60_000);
+      const history = await call(endpoint, 200, "GET", admin);
+      assert.equal(history.suspensions.find((record: any) => record.id === suspension.id).durationMinutes, 60);
+      assert.equal(history.suspensions.find((record: any) => record.id === recordId).durationDays, durationDays);
+
+      const expiresAt = Date.parse(suspension.expiresAt);
+      t.mock.timers.enable({ apis: ["Date"], now: expiresAt - 1 });
+      try {
+        const notice = await call("/auth/login", 403, "POST", undefined, { email: users[0].email, password });
+        assert.equal(notice.details.suspension.expiresAt, suspension.expiresAt);
+        assert.equal(notice.details.suspension.explanation, input.studentExplanation);
+        assert.equal(notice.token, undefined);
+        assert.ok(!JSON.stringify(notice).includes(input.privateNotes));
+        await call("/profile", 401, "GET", login.token);
+        t.mock.timers.setTime(expiresAt);
+        const fresh = await call("/auth/login", 200, "POST", undefined, { email: users[0].email, password });
+        await call("/profile", 200, "GET", fresh.token);
+        await call("/profile", 401, "GET", login.token);
+        assert.equal(await db.suspensionAudit.count({ where: { suspensionId: suspension.id, action: "EXPIRED" } }), 1);
+      } finally { t.mock.timers.reset(); }
+      assert.equal(await snapshot(), before);
+    });
   } finally { server.close(); await once(server,"close"); await db.$disconnect(); }
 });
 
@@ -161,15 +194,64 @@ test("additive suspension migration preserves every previous table/column and le
     const columns=await old.$queryRaw<Array<{t:string;c:string}>>`SELECT TABLE_NAME AS t,COLUMN_NAME AS c FROM information_schema.columns WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME,ORDINAL_POSITION`;
     const tables=[...new Set(columns.map(c=>c.t))].filter(t=>t!=="_prisma_migrations");
     async function fingerprints(){const result:any={};for(const table of tables){const names=columns.filter(c=>c.t===table).map(c=>c.c);assert.ok([table,...names].every(n=>/^[A-Za-z0-9_]+$/.test(n)));const rows:any[]=await old.$queryRawUnsafe(`SELECT ${names.map(n=>`\`${n}\``).join(",")} FROM \`${table}\``);result[table]={count:rows.length,sha256:digest(rows.map(r=>JSON.stringify(r)).sort())};}return result;}
-    const before=await fingerprints(),history=await old.$queryRaw<any[]>`SELECT migration_name,checksum,finished_at FROM _prisma_migrations ORDER BY migration_name`;
-    await old.$disconnect(); infrastructure.cli(m,["migrate","deploy","--schema","prisma/release/schema.prisma"],m.legacyUrl);old=new PrismaClient({datasources:{db:{url:m.legacyUrl}}});
-    assert.deepEqual(await fingerprints(),before);const after=await old.$queryRaw<any[]>`SELECT migration_name,checksum,finished_at FROM _prisma_migrations ORDER BY migration_name`;assert.deepEqual(after.slice(0,4),history);assert.equal(after.length,5);
-    assert.equal(after[4].checksum,createHash("sha256").update(readFileSync("prisma/release/migrations/20261126000000_temporary_student_suspensions/migration.sql")).digest("hex"));
-    assert.equal((await old.user.findUniqueOrThrow({where:{id:"prior-a"}})).isSuspended,true);assert.equal((await old.user.findUniqueOrThrow({where:{id:"prior-a"}})).activeSuspensionId,null);assert.equal(await old.studentSuspension.count(),0);assert.equal(await old.suspensionAudit.count(),0);
+    const migrationHistory = () => old.$queryRaw<Array<{migration_name:string;checksum:string;finished_at:Date}>>`SELECT migration_name,checksum,finished_at FROM _prisma_migrations ORDER BY migration_name`;
+    const before=await fingerprints(),history=await migrationHistory();
+    mkdirSync(join(directory,"migrations",dailyMigration));
+    copyFileSync(`prisma/release/migrations/${dailyMigration}/migration.sql`,join(directory,"migrations",dailyMigration,"migration.sql"));
+    const priorSchema = readFileSync("prisma/release/schema.prisma","utf8")
+      .replace(/durationDays\s+Int\?/, "durationDays Int")
+      .replace(/^\s*durationMinutes\s+Int\?\r?$/m, "");
+    writeFileSync(join(directory,"schema.prisma"), priorSchema);
+    infrastructure.cli(m,["migrate","deploy","--schema",join(directory,"schema.prisma")],m.legacyUrl);
+    assert.deepEqual(await fingerprints(),before);
+    const beforeHourly = await migrationHistory();
+    assert.deepEqual(beforeHourly.slice(0,4),history);
+    assert.equal(beforeHourly[4].checksum, "87c090e12f74a45d6a820eebbcbd9e96b42a2d37e64483ace72af51f716e5f21");
+    const config = loadConfig({...googleTestEnvironment(),SESSION_TIMEOUTS_ENABLED:"true"});
+    await assert.rejects(() => assertRuntimeSchema(old, config), /Hourly suspension schema/);
+    assert.equal((await old.user.findUniqueOrThrow({where:{id:"prior-a"}})).isSuspended,true);
+    assert.equal((await old.user.findUniqueOrThrow({where:{id:"prior-a"}})).activeSuspensionId,null);
+    await old.$executeRaw`INSERT INTO User(id,name,email,role) VALUES('prior-admin','Synthetic original administrator','prior-admin@fixture.example','ADMIN')`;
+    const clientSchema = join(directory,"daily-client.prisma");
+    writeFileSync(clientSchema, 'generator client {\n  provider = "prisma-client-js"\n  output = "./daily-client"\n}\n' + priorSchema);
+    writeFileSync(join(directory,"package.json"), '{"private":true}\n');
+    const dependencies = join(directory,"node_modules");
+    symlinkSync(join(process.cwd(),"node_modules"), dependencies, process.platform === "win32" ? "junction" : "dir");
+    try {
+      infrastructure.cli(m,["generate","--schema",clientSchema],m.legacyUrl);
+    } finally { unlinkSync(dependencies); }
+    const { PrismaClient: DailyClient } = require(join(directory,"daily-client"));
+    const daily = new DailyClient({datasources:{db:{url:m.legacyUrl}}});
+    const where = {id:"prior-seven-day-suspension"};
+    try {
+      const startsAt = new Date("2026-11-01T01:00:00Z"), expiresAt = new Date("2026-11-08T01:00:00Z");
+      const historical = await daily.studentSuspension.create({data:{...where,userId:"prior-b",administratorId:"prior-admin",reason:"SPAM_MISUSE",studentExplanation:"Synthetic historical restriction",durationDays:7,startsAt,expiresAt,enforcedTokenVersion:1,status:"EXPIRED",expiredAt:expiresAt,reactivatedAt:expiresAt}});
+      const audit = await daily.suspensionAudit.create({data:{suspensionId:historical.id,actorAdministratorId:"prior-admin",action:"SUSPENDED",createdAt:startsAt}});
+      const seeded = await fingerprints();
+      await daily.$disconnect();
+      await old.$disconnect(); infrastructure.cli(m,["migrate","deploy","--schema","prisma/release/schema.prisma"],m.legacyUrl);old=new PrismaClient({datasources:{db:{url:m.legacyUrl}}});
+      assert.deepEqual(await fingerprints(),seeded);
+      assert.deepEqual(await old.studentSuspension.findUniqueOrThrow({where}), {...historical,durationMinutes:null});
+      assert.deepEqual(await daily.studentSuspension.findUniqueOrThrow({where}), historical);
+      assert.deepEqual(await old.suspensionAudit.findUniqueOrThrow({where:{id:audit.id}}),audit);
+      const after = await migrationHistory();
+      assert.deepEqual(after.slice(0,5),beforeHourly);assert.equal(after.length,6);
+      assert.equal(after[5].migration_name,hourlyMigration);
+      assert.equal(after[5].checksum,createHash("sha256").update(readFileSync(`prisma/release/migrations/${hourlyMigration}/migration.sql`)).digest("hex"));
+      infrastructure.cli(m,["migrate","deploy","--schema","prisma/release/schema.prisma"],m.legacyUrl);
+      assert.deepEqual(await migrationHistory(),after);
+
+      const newRecord = { userId:"prior-b",administratorId:"prior-admin",reason:"SPAM_MISUSE" as const,studentExplanation:"Synthetic hourly restriction",startsAt,expiresAt:new Date(+startsAt+180*60_000),enforcedTokenVersion:2 };
+      for (const duration of [{},{durationDays:1,durationMinutes:60},{durationMinutes:90}]) {
+        await assert.rejects(() => old.studentSuspension.create({data:{...newRecord,...duration}}), /StudentSuspension_duration_unit_check/);
+      }
+      const hourly = await old.studentSuspension.create({data:{...newRecord,durationMinutes:180}});
+      assert.equal(hourly.durationDays,null);
+      await assert.rejects(() => daily.studentSuspension.findUniqueOrThrow({where:{id:hourly.id}}), /durationDays/);
+    } finally { await daily.$disconnect(); }
     assert.equal(infrastructure.schemaDiff(m,"prisma/release/schema.prisma",m.legacyUrl),0);
     const indexes=await old.$queryRaw<any[]>`SELECT INDEX_NAME FROM information_schema.statistics WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='SuspensionAudit' AND NON_UNIQUE=0 GROUP BY INDEX_NAME`;assert.equal(indexes.length,2);
     const fks=await old.$queryRaw<any[]>`SELECT CONSTRAINT_NAME FROM information_schema.key_column_usage WHERE TABLE_SCHEMA=DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL AND TABLE_NAME IN ('StudentSuspension','SuspensionAudit')`;assert.equal(fks.length,4);
-    await assertRuntimeSchema(old,loadConfig({...googleTestEnvironment(),SESSION_TIMEOUTS_ENABLED:"true"}));
-    infrastructure.cli(m,["migrate","deploy","--schema","prisma/release/schema.prisma"],m.legacyUrl);assert.deepEqual(await fingerprints(),before);assert.equal((await old.$queryRaw<any[]>`SELECT * FROM _prisma_migrations`).length,5);
+    await assertRuntimeSchema(old,config);
   }finally{await old.$disconnect();}
 });

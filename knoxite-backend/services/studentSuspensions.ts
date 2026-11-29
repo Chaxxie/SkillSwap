@@ -13,21 +13,32 @@ export const suspensionReasons: Record<SuspensionReason, string> = {
   ELIGIBILITY_VIOLATION: "Verified eligibility violation",
   OTHER: "Other",
 };
-export const suspensionDays = [1, 3, 7, 14, 30] as const;
-export const SUSPENSION_PROTOCOL_VERSION = 2;
+const suspensionDays: readonly number[] = [1, 3, 7, 14, 30];
+const suspensionMinutes: readonly number[] = [60, 180];
+export const SUSPENSION_PROTOCOL_VERSION = 3;
 type State = Pick<User, "id" | "role" | "isSuspended" | "activeSuspensionId" | "tokenVersion">;
-export interface SuspensionInput {
-  reason: SuspensionReason; durationDays: number; reasonExplanation: string | null;
+type SuspensionDuration =
+  | { durationDays: number; durationMinutes: null }
+  | { durationDays: null; durationMinutes: number };
+export type SuspensionInput = SuspensionDuration & {
+  reason: SuspensionReason; reasonExplanation: string | null;
   studentExplanation: string; privateNotes: string | null;
-}
+};
 export function suspensionInput(body: unknown, confirmation = false): SuspensionInput {
-  onlyKeys(body, ["reason", "durationDays", "reasonExplanation", "studentExplanation", "privateNotes", ...(confirmation ? ["confirmationToken"] : [])]);
+  onlyKeys(body, ["reason", "durationDays", "durationMinutes", "reasonExplanation", "studentExplanation", "privateNotes", ...(confirmation ? ["confirmationToken"] : [])]);
   const b = body as Record<string, unknown>;
   if (typeof b.reason !== "string" || !Object.hasOwn(suspensionReasons, b.reason)) throw new HttpError(422, "Select a supported suspension reason.");
-  if (typeof b.durationDays !== "number" || !suspensionDays.includes(b.durationDays as any)) throw new HttpError(422, "Select 24 hours, 3, 7, 14 or 30 days.");
+  let duration: SuspensionDuration;
+  if (!Object.hasOwn(b, "durationMinutes") && typeof b.durationDays === "number" && suspensionDays.includes(b.durationDays)) {
+    duration = { durationDays: b.durationDays, durationMinutes: null };
+  } else if (!Object.hasOwn(b, "durationDays") && typeof b.durationMinutes === "number" && suspensionMinutes.includes(b.durationMinutes)) {
+    duration = { durationDays: null, durationMinutes: b.durationMinutes };
+  } else {
+    throw new HttpError(422, "Select 1 hour, 3 hours, 24 hours, or 3, 7, 14 or 30 days.");
+  }
   const reasonExplanation = text(b.reasonExplanation ?? "", "Other reason explanation", 500, b.reason !== "OTHER");
   if (b.reason !== "OTHER" && reasonExplanation) throw new HttpError(422, "Only Other uses an additional reason explanation.");
-  return { reason: b.reason as SuspensionReason, durationDays: b.durationDays, reasonExplanation: reasonExplanation || null,
+  return { reason: b.reason as SuspensionReason, ...duration, reasonExplanation: reasonExplanation || null,
     studentExplanation: text(b.studentExplanation, "Student-facing explanation", 2000), privateNotes: text(b.privateNotes ?? "", "Private administrator notes", 2000, true) || null };
 }
 const digest = (input: SuspensionInput) => createHash("sha256").update(JSON.stringify(input)).digest("hex");
@@ -98,7 +109,7 @@ export async function previewStudentSuspension(db: PrismaClient, config: AppConf
     const user = await lockedTarget(tx, authority, id);
     const reviewedAt = new Date();
     // Review proof binds identity and terms, never the eventual suspension time.
-    // Version 2 rejects pre-correction proofs; it grants no API/login session.
+    // The proof version binds this duration contract and grants no API/login session.
     const confirmationToken = jwt.sign({ proofVersion: SUSPENSION_PROTOCOL_VERSION, subjectUserId: id, administratorId: authority.id, sessionId: authority.sessionId, digest: digest(input), reviewedAt: reviewedAt.toISOString() }, config.jwtSecret,
       { algorithm: "HS256", issuer: quoteIssuer, audience: quoteAudience, expiresIn: 120 });
     return { student: { name: user.name, email: user.email }, reviewedAt, confirmationToken };
@@ -118,7 +129,8 @@ export async function suspendStudent(db: PrismaClient, config: AppConfig, author
     const reviewedAt = new Date(quote.reviewedAt);
     // Recheck inside the transaction: waiting for a lock cannot extend validity.
     if (!Number.isFinite(+reviewedAt) || +reviewedAt > +now || +now - +reviewedAt >= 120_000 || !Number.isInteger(quote.exp) || +now >= quote.exp! * 1000) throw new HttpError(409, "Review the suspension again; its confirmation expired.");
-    const startsAt = now, expiresAt = new Date(+now + input.durationDays * 86400_000);
+    const durationMs = input.durationMinutes === null ? input.durationDays * 86400_000 : input.durationMinutes * 60_000;
+    const startsAt = now, expiresAt = new Date(+now + durationMs);
     const suspension = await tx.studentSuspension.create({ data: { userId: id, administratorId: authority.id, ...input, startsAt, expiresAt, createdAt: now, updatedAt: now, enforcedTokenVersion: user.tokenVersion + 1 } });
     await tx.user.update({ where: { id }, data: { isSuspended: true, activeSuspensionId: suspension.id, tokenVersion: { increment: 1 } } });
     await tx.authSession.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: now } });

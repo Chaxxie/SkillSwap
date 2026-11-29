@@ -73,7 +73,7 @@ export function adminRouter(db: PrismaClient, evidence?: ReportEvidenceService, 
     const page = integer(Number(req.query.page ?? 1), "Page", 1, 100000), pageSize = 10;
     const where = { userId: user.id };
     const [total, suspensions] = await Promise.all([db.studentSuspension.count({ where }), db.studentSuspension.findMany({ where, take: pageSize, skip: (page - 1) * pageSize, orderBy: [{ createdAt: "desc" }, { id: "desc" }], select: {
-      id: true, reason: true, reasonExplanation: true, studentExplanation: true, privateNotes: true, durationDays: true, startsAt: true, expiresAt: true, status: true, expiredAt: true, reactivatedAt: true, createdAt: true,
+      id: true, reason: true, reasonExplanation: true, studentExplanation: true, privateNotes: true, durationDays: true, durationMinutes: true, startsAt: true, expiresAt: true, status: true, expiredAt: true, reactivatedAt: true, createdAt: true,
       administrator: { select: { name: true } }, events: { orderBy: { createdAt: "asc" }, select: { action: true, createdAt: true, actorAdministrator: { select: { name: true } } } },
     } })]);
     res.json({ student: { name: user.name, isSuspended: user.isSuspended, legacyRestriction: user.isSuspended && !user.activeSuspensionId }, page, pageSize, total, suspensions });

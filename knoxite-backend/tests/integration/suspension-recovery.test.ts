@@ -30,12 +30,16 @@ test("real recovery startup preserves expiry and security, disables both suspens
     try{assert.equal(emptyRuntime.ready,true);const response=await fetch(emptyRuntime.base+"/admin/users",{headers:{Authorization:`Bearer ${sessions[0].token}`}});assert.equal(response.status,200);assert.equal((await response.json() as any).suspensionCreationEnabled,false);assert.equal(await db.suspensionAudit.count(),0);}finally{await emptyRuntime.close();}
   });
   const records=new Map<number,any>();
-  for(const i of [1,2,4]){const q=await previewStudentSuspension(db,config,authority,users[i].id,input);records.set(i,(await suspendStudent(db,config,authority,users[i].id,{...input,confirmationToken:q.confirmationToken})).suspension);}
+  for(const i of [1,2,4]){const { durationDays, ...terms } = input;
+    const duration = i === 1 ? { durationMinutes: 60 } : i === 2 ? { durationMinutes: 180 } : { durationDays };
+    const request = { ...terms, ...duration };
+    const q=await previewStudentSuspension(db,config,authority,users[i].id,request);
+    records.set(i,(await suspendStudent(db,config,authority,users[i].id,{...request,confirmationToken:q.confirmationToken})).suspension);}
   await db.user.update({where:{id:users[3].id},data:{isSuspended:true}});
   for(const i of [2,4])await db.studentSuspension.update({where:{id:records.get(i).id},data:{expiresAt:new Date(Date.now()-1)}}); // Synthetic elapsed-deadline fixtures only.
   await db.user.update({where:{id:users[4].id},data:{tokenVersion:{increment:1}}});
   const migrationBefore=await db.$queryRaw`SELECT migration_name,checksum,finished_at FROM _prisma_migrations ORDER BY migration_name`;
-  const historyRows=()=>db.studentSuspension.findMany({orderBy:{id:"asc"},select:{id:true,userId:true,administratorId:true,reason:true,studentExplanation:true,privateNotes:true,startsAt:true,expiresAt:true,createdAt:true}});
+  const historyRows=()=>db.studentSuspension.findMany({orderBy:{id:"asc"},select:{id:true,userId:true,administratorId:true,reason:true,studentExplanation:true,privateNotes:true,durationDays:true,durationMinutes:true,startsAt:true,expiresAt:true,createdAt:true}});
   const historyBefore=await historyRows(),legacyExpiredUser=await db.user.findUniqueOrThrow({where:{id:users[2].id}});let advancedExpiry:Date;
   async function boot(database=url,overrides:Record<string,string>={}){
     fixture.verify(m);assert.ok([url,m.legacyUrl].includes(database));
@@ -59,11 +63,11 @@ test("real recovery startup preserves expiry and security, disables both suspens
       const counts=[await db.studentSuspension.count(),await db.suspensionAudit.count()];
       for(const [path,method] of [[endpoint+"/preview","POST"],[endpoint,"POST"],[`/admin/users/${users[5].id}`,"DELETE"]])await call(path,503,method,sessions[0].token,input);
       assert.deepEqual([await db.studentSuspension.count(),await db.suspensionAudit.count()],counts);
-      const history=await call(`/admin/users/${users[1].id}/suspensions`,200,"GET",sessions[0].token);assert.equal(history.suspensions[0].privateNotes,input.privateNotes);
+      const history=await call(`/admin/users/${users[1].id}/suspensions`,200,"GET",sessions[0].token);assert.equal(history.suspensions[0].privateNotes,input.privateNotes);assert.equal(history.suspensions[0].durationMinutes,60);assert.equal(history.suspensions[0].durationDays,null);
     });
     await t.test("active restrictions require identity proof and old revoked JWTs remain unusable",async()=>{
       const wrong=await call("/auth/login",401,"POST",undefined,{email:users[1].email,password:"wrong-synthetic-password"});assert.equal(wrong.details,undefined);
-      const blocked=await call("/auth/login",403,"POST",undefined,{email:users[1].email,password});assert.equal(blocked.details.code,"ACCOUNT_SUSPENDED");assert.equal(blocked.token,undefined);assert.ok(!JSON.stringify(blocked).includes(input.privateNotes));
+      const blocked=await call("/auth/login",403,"POST",undefined,{email:users[1].email,password});assert.equal(blocked.details.code,"ACCOUNT_SUSPENDED");assert.equal(blocked.token,undefined);assert.equal(blocked.details.suspension.expiresAt,records.get(1).expiresAt.toISOString());assert.ok(!JSON.stringify(blocked).includes(input.privateNotes));
       await call("/profile",401,"GET",sessions[1].token);assert.equal(await db.authSession.count({where:{userId:users[1].id,revokedAt:null}}),0);
     });
     await t.test("a failed instance can hand over to another compatible recovery process without losing restriction or audit state",async()=>{

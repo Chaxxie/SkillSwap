@@ -590,7 +590,8 @@ model StudentSuspension {
   reasonExplanation    String? @db.VarChar(500)
   studentExplanation   String @db.VarChar(2000)
   privateNotes         String? @db.VarChar(2000)
-  durationDays         Int
+  durationDays         Int?
+  durationMinutes      Int?
   startsAt             DateTime
   expiresAt            DateTime
   status               SuspensionStatus @default(ACTIVE)

@@ -17,3 +17,10 @@ export function suspensionDate(value: string) {
   try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || zone; } catch { /* Campus fallback. */ }
   return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "long", timeZone: zone }).format(new Date(value));
 }
+
+export function suspensionDuration({ durationDays, durationMinutes }: { durationDays?: number | null; durationMinutes?: number | null } = {}) {
+  if (durationMinutes === 60) return "1 hour";
+  if (durationMinutes === 180) return "3 hours";
+  if (durationDays === 1) return "24 hours";
+  return durationDays == null ? "Duration unavailable" : `${durationDays} days`;
+}

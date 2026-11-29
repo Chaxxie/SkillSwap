@@ -4,7 +4,7 @@ November 26, 2026 · dev-justine · local preparation only. No deployment, prote
 
 ## Compatible recovery
 
-Use the complete reviewed suspension-protocol-2 backend with its existing additive schema. From the Render root directory `knoxite-backend`:
+Use the complete reviewed suspension-protocol-3 backend with the hourly-duration release migration applied. From the Render root directory `knoxite-backend`:
 
 ```text
 Build Command: npm ci && npm run build
@@ -21,7 +21,8 @@ Expiry still runs on relevant server requests, including fresh password/Google a
 ## Versions and artifact gate
 
 - **Unsafe after managed suspensions exist:** `b5c1bcead1590e6290ba1c93a0adffe64d688d10` and any backend lacking the ownership-aware reconciliation and audited workflow. Its actual authentication predicate is frozen in the test fixture with its source hash; it rejects a real disposable expired-suspension snapshot indefinitely. This is a predicate comparison, not a claim that the entire old deployment was run.
-- The earlier preview-anchored, proof-version-1 local draft is not an approved rollback target. Version-1 confirmations require fresh review under version 2.
+- The earlier preview-anchored, proof-version-1 local draft is not an approved rollback target. The current build requires a fresh preview for earlier confirmation versions.
+- Protocol 2 uses a Prisma Client that requires an integer in `durationDays`. After the hourly migration but before any hourly record exists, existing daily rows remain readable to that client. This does not certify a full older deployment. Once an hourly record exists, including an expired record, protocol 2 is incompatible: full reads of that record fail, including authentication reconciliation of active hourly restrictions and administrator history. Use protocol 3 recovery or a reviewed compatible forward fix. In-flight protocol-2 confirmations require a fresh preview under protocol 3.
 - Other historical deploys are **unverified**, not safe merely because they start or tolerate additive columns.
 - Commit `7c173ce` contains the recovery launcher and additive suspension migration. Approval of a recovery build and its deployment ID is **PENDING**. Before enabling creation, preserve the reviewed build and lockfile and record a successfully tested recovery deploy ID, start command and configuration. Confirm artifact availability for the actual Render plan.
 
@@ -33,7 +34,7 @@ Render rollback restores the target deployment's start command and individual en
 | --- | --- |
 | A: before migration | Existing deployed application is unchanged. Do not start the new build against missing schema; startup refuses. No down-migration is needed. |
 | B: additive migration, old application still active | Columns/tables preserve existing rows, but schema compatibility alone does not make the old reason-free endpoint safe. Hold administrative writes/traffic until the compatible build is active. Compatible recovery startup with zero suspension history is tested locally; the entire old application against this schema is not certified. |
-| C: capable backend, no temporary records | Prefer the protocol-2 recovery build with creation off. Do not substitute an unreviewed legacy backend merely because history is empty. |
+| C: capable backend, no temporary records | Use the protocol-3 recovery build with creation off. Do not substitute an unreviewed legacy backend merely because history is empty. |
 | D: active temporary suspensions | Block legacy rollback. Use only the pinned compatible recovery build; keep deadlines, history, ownership pointers, token versions and revocations. If no such build is available, hold the release and prepare a compatible forward fix. |
 | E: expiry during recovery | A fresh proved-identity login or another reconciliation request expires the owned restriction, writes one event and permits a new login. Independent/legacy restrictions remain. No old session is restored. Real-process disposable tests cover this. |
 | F: partial application rollout/failure | Remove incompatible instances from service using separately authorized hosting controls. All serving instances must use the complete compatible build with creation off. Redeploy/restart a known compatible artifact, then validate before reopening. A real disposable process handover is tested; a hosted rolling deployment is not. Never repair a partial rollout by deleting suspension records. |
@@ -44,10 +45,10 @@ There is no safe ordinary downgrade to a legacy backend once managed records exi
 
 1. Obtain a separate maintenance/release authorization. Verify the staging target, strict certificate/hostname trust and saved UUID using the established private profile. Independently verify a current encrypted backup and disposable restore/preservation evidence; this document does not revive any discontinued backup attempt.
 2. Identify and hold all writers using separately approved service controls, drain operations, and record schema/migration/preservation baselines. Never apply against an assumed target. Keep production/recovery-1 untouched.
-3. Apply only the existing additive release migration through the reviewed release path and approved migration account. Do not use the incomplete historical chain, reset, db push, or mark migrations applied without execution. Verify the exact SQL checksum, prior checksums, constraints/indexes and preserved rows. Confirm restricted application access to the new tables without granting DDL privileges.
-4. Deploy the compatible backend **in recovery mode first**. Render build/start must not run migration commands. Confirm startup readiness, private notices, ADMIN-only history, denied USER access, expired-session rejection and creation 503 through both endpoints. Record the successful compatible recovery artifact/deploy ID before enabling new actions.
+3. Apply the verified release migration prefix and pending hourly migration through the reviewed release path and approved migration account. Do not use the incomplete historical chain, reset, db push, or mark migrations applied without execution. Verify the exact SQL checksum, prior checksums, constraints, indexes, row counts, daily durations and stored dates. Confirm restricted application access without granting DDL privileges.
+4. Deploy protocol 3 **in recovery mode first**. Render build/start must not run migration commands. Confirm startup readiness, private notices, ADMIN-only history, denied USER access, expired-session rejection and creation 503 through both endpoints. Drain and remove all protocol-2 instances before enabling new actions. Record the successful compatible recovery artifact/deploy ID.
 5. Deploy the compatible frontend while creation remains off. Check the disabled status, history, reports errors, mobile controls and both themes. Do not serve the new confirmation UI against an old backend contract.
-6. After separate operational/policy approval and a recoverable compatible artifact are established, use normal start with explicit `SUSPENSION_CREATION_ENABLED=true`. Smoke-test only authorized synthetic students: preview/cancel, wait then confirm, backend-returned dates/full duration, private identity notice, old-JWT rejection, history and controlled expiry. Do not invent disciplinary records for unrelated students.
+6. After separate operational/policy approval and a recoverable compatible artifact are established, use normal start with explicit `SUSPENSION_CREATION_ENABLED=true`. Smoke-test only authorized synthetic students: preview/cancel, wait then confirm, backend-returned dates/full duration (1 hour, 3 hours and a daily option), private identity notice, old-JWT rejection, history and controlled expiry. Verify historical day records remain readable. Do not invent disciplinary records for unrelated students.
 7. Reopen only after the owner reviews the evidence. On failure, retain schema/history and use the compatible recovery start. Never automatically clear restrictions or reopen a held service.
 
 ## Read-only recovery checks
@@ -60,7 +61,9 @@ Required suspension migration SHA-256:
 87c090e12f74a45d6a820eebbcbd9e96b42a2d37e64483ace72af51f716e5f21
 ```
 
-The timing/recovery refinement adds no migration and changes no existing migration bytes. Preserve the full preceding release history as well. Expected authoritative migration is `20261126000000_temporary_student_suspensions`.
+Preserve the full preceding release history, including `20261126000000_temporary_student_suspensions`. The new forward-only migration `20261129000000_hourly_student_suspensions` makes `durationDays` nullable, adds nullable `durationMinutes`, and enforces that a row stores either its original day value or exactly 60 or 180 minutes. It performs no data backfill and leaves all stored dates, ownership, revocation and audit data intact.
+
+Hourly migration SHA-256 (LF): `8e2dd13d468e6660b4e0b8f63e47d80e79e5e0c39352df3940e0b4ca71be8f93`.
 
 Check active/overdue counts, ownership/version mismatches and legacy counts without attempting bulk restoration. Then, using authorized test identities, verify wrong-password responses remain generic; active restrictions return a limited notice without login token or private notes; expired owned restrictions permit fresh login; old JWTs remain rejected; USER cannot query ADMIN history. History reads can legitimately trigger audited expiry reconciliation; they are not read-only database diagnostics.
 
