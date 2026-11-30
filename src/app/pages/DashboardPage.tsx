@@ -63,8 +63,6 @@ export default function DashboardPage() {
   const [isRequesting, setIsRequesting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
 
-
-
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("knoxite_user") || "{}");
 
@@ -221,9 +219,6 @@ export default function DashboardPage() {
       s.status === "PENDING_AGREEMENT" ||
       s.status === "ACCEPTED",
   );
-
-
-
 
   return (
     <div className="min-h-screen knoxite-surface text-slate-900 dark:text-slate-100 font-sans flex flex-col relative overflow-x-hidden transition-colors duration-200">
@@ -684,24 +679,11 @@ function ActiveSwapCard({ swap, currentUserId, scheduled }: any) {
     <Link
       to={swap.status === "PENDING_AGREEMENT" ? `/swap-agreement/${swap.id}` : `/swap-details/${swap.id}`}
       aria-label={`Open exchange with ${partner?.name || "your partner"}`}
-      className="relative mt-3 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-5 pt-6 shadow-xs hover:shadow-md hover:border-blue-300 dark:hover:border-blue-500/50 transition-colors motion-safe:transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-300 flex flex-col justify-between space-y-4 group"
+      className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs hover:shadow-md hover:border-blue-300 dark:hover:border-blue-500/50 transition-colors motion-safe:transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-300 flex flex-col justify-between gap-4 group"
     >
-      {/* PINNED RIM BADGE */}
-      <div className="absolute -top-3.5 left-6 max-w-[calc(100%-3rem)] inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold shadow-2xs group-hover:border-blue-300 dark:group-hover:border-blue-500/50 transition-colors">
-        <span className="text-blue-600 dark:text-blue-400 truncate">
-          {mySkill}
-        </span>
-        <span className="text-slate-400 dark:text-slate-500 font-black shrink-0">
-          ⇄
-        </span>
-        <span className="text-emerald-600 dark:text-emerald-400 truncate">
-          {partnerSkill}
-        </span>
-      </div>
-
-      {/* PARTNER ROW */}
-      <div className="flex items-center gap-3.5 min-w-0">
-        <Avatar className="size-11 rounded-xl ring-1 ring-slate-200 dark:ring-slate-700 shrink-0">
+      {/* PARTNER ROW WITH SKILLS ABOVE NAME */}
+      <div className="flex items-start gap-3.5 min-w-0">
+        <Avatar className="size-11 rounded-xl ring-1 ring-slate-200 dark:ring-slate-700 shrink-0 mt-0.5">
           <AvatarImage
             src={
               partner?.avatarUrl ||
@@ -712,7 +694,18 @@ function ActiveSwapCard({ swap, currentUserId, scheduled }: any) {
             {partner?.name?.[0] || "U"}
           </AvatarFallback>
         </Avatar>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold min-w-0">
+            <span className="text-blue-600 dark:text-blue-400 truncate">
+              {mySkill}
+            </span>
+            <span className="text-slate-400 dark:text-slate-500 font-black shrink-0">
+              ⇄
+            </span>
+            <span className="text-emerald-600 dark:text-emerald-400 truncate">
+              {partnerSkill}
+            </span>
+          </div>
           <h4 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors break-words">
             {partner?.name || "Partner"}
           </h4>
@@ -722,7 +715,8 @@ function ActiveSwapCard({ swap, currentUserId, scheduled }: any) {
         </div>
       </div>
 
-      <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 space-y-2.5">
+      {/* STATUS & CONFIRMATION PROGRESS */}
+      <div className="pt-1 space-y-2.5">
         <p className="text-xs font-semibold leading-relaxed text-slate-800 dark:text-slate-200">{phase}</p>
         {progressApplies && <>
           <p className="text-xs text-slate-600 dark:text-slate-300">Your confirmations: {mySessions || 0} / {totalSessions}</p>
