@@ -10,7 +10,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/app/components/ui/dialog";
 import {
   Select,
@@ -25,12 +24,9 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/app/components/ui/tabs";
-import { ArrowLeft, Trash2, Loader2, History } from "lucide-react";
+import { ArrowLeft, Trash2, History } from "lucide-react";
 import { api } from "@/app/lib/api";
-import {
-  AssessmentBadge,
-  AssessmentLegend,
-} from "@/app/components/AssessmentBadge";
+import { AssessmentBadge } from "@/app/components/AssessmentBadge";
 import { AssessmentPrompt } from "@/app/components/AssessmentPrompt";
 import { SkillPresetInput } from "@/app/components/SkillPresetInput";
 
@@ -153,7 +149,6 @@ export default function MySkillsPage() {
       </Button>
     </div>
   );
-
 
   return (
     <div className="min-h-screen knoxite-surface text-slate-900 dark:text-slate-100 font-sans flex flex-col relative overflow-x-hidden transition-colors duration-200">
@@ -318,8 +313,23 @@ export default function MySkillsPage() {
           </p>
         )}
         <details className="rounded-2xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-800 dark:bg-slate-900">
-          <summary className="cursor-pointer font-semibold text-slate-700 dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-blue-600">About skill badges</summary>
-          <div className="mt-3"><AssessmentLegend /></div>
+          <summary className="cursor-pointer font-semibold text-slate-700 dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-blue-600">
+            About skill badges
+          </summary>
+          <ul className="mt-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+            <li>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">Not Assessed:</span>{" "}
+              Basic assessment not passed yet.
+            </li>
+            <li>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">Amateur:</span>{" "}
+              Basic assessment passed.
+            </li>
+            <li>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">Verified:</span>{" "}
+              Scenario-based reasoning assessment passed (not a formal certification or live coding check).
+            </li>
+          </ul>
         </details>
         <Tabs
           value={activeTab}
