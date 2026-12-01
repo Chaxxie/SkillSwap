@@ -397,7 +397,7 @@ export default function ChatPage() {
                       className={`text-[10px] md:text-xs gap-1.5 rounded-xl h-8 px-3.5 shrink-0 font-bold ${secondaryButtonClass}`}
                     >
                       <FileCheck className="size-3.5" aria-hidden="true" />
-                      View Exchange
+                      View Agreement
                     </Button>
                   </div>
                 </CardHeader>
