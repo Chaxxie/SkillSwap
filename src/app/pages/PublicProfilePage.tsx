@@ -8,9 +8,9 @@ import { MetricPolicyNotice } from "@/app/components/MetricPolicyNotice";
 import { currentAccountId } from "@/app/lib/theme";
 import {
   AssessmentBadge,
-  AssessmentLegend,
   AssessmentTier,
 } from "@/app/components/AssessmentBadge";
+
 export interface PublicProfile {
   id: string;
   name: string;
@@ -34,6 +34,7 @@ export interface PublicProfile {
     completedSwaps: number | null;
   };
 }
+
 export function PortfolioContent({ profile }: { profile: PublicProfile }) {
   return (
     <div className="space-y-7">
@@ -68,32 +69,48 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
           </p>
         </div>
       </div>
-      <p className="text-sm">
-        OLFU Santa Rosa · College ·{" "}
-        {profile.program?.label || "Program not provided"} ·{" "}
-        {profile.yearLevel?.name || "Year level not provided"}
-        {profile.department
-          ? ` · ${profile.department.name}`
-          : " · Department unavailable"}
-      </p>
-      <div className="flex flex-wrap gap-5 text-sm">
-        {profile.metrics.uniqueRatingPartners !== undefined && (
-          <p>
-            Feedback from {profile.metrics.uniqueRatingPartners} distinct
-            partners
-          </p>
-        )}
-        <p>
-          {profile.metrics.averageRating === null
-            ? "No reviews yet"
-            : `${profile.metrics.averageRating.toFixed(1)}/5 from ${profile.metrics.ratingCount} validated review${profile.metrics.ratingCount === 1 ? "" : "s"}`}
+
+      <div className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+        <p className="flex flex-wrap items-center gap-y-1">
+          <span>OLFU Santa Rosa</span>
+          <span aria-hidden="true" className="mx-2 text-slate-300 dark:text-slate-700">|</span>
+          <span>College</span>
+          <span aria-hidden="true" className="mx-2 text-slate-300 dark:text-slate-700">|</span>
+          <span>{profile.program?.label || "Program not provided"}</span>
+          <span aria-hidden="true" className="mx-2 text-slate-300 dark:text-slate-700">|</span>
+          <span>{profile.yearLevel?.name || "Year level not provided"}</span>
+          <span aria-hidden="true" className="mx-2 text-slate-300 dark:text-slate-700">|</span>
+          <span>
+            {profile.department
+              ? profile.department.name
+              : "Department unavailable"}
+          </span>
         </p>
-        <p>
-          {profile.metrics.completedSwaps === null
-            ? "Completed swap total awaiting historical validation"
-            : `${profile.metrics.completedSwaps} completed swaps`}
-        </p>
+
+        <div className="flex flex-wrap items-center gap-y-1">
+          {profile.metrics.uniqueRatingPartners !== undefined && (
+            <>
+              <span>
+                Feedback from {profile.metrics.uniqueRatingPartners} distinct
+                partners
+              </span>
+              <span aria-hidden="true" className="mx-2 text-slate-300 dark:text-slate-700">|</span>
+            </>
+          )}
+          <span>
+            {profile.metrics.averageRating === null
+              ? "No reviews yet"
+              : `${profile.metrics.averageRating.toFixed(1)}/5 from ${profile.metrics.ratingCount} validated review${profile.metrics.ratingCount === 1 ? "" : "s"}`}
+          </span>
+          <span aria-hidden="true" className="mx-2 text-slate-300 dark:text-slate-700">|</span>
+          <span>
+            {profile.metrics.completedSwaps === null
+              ? "Completed swap total awaiting historical validation"
+              : `${profile.metrics.completedSwaps} completed swaps`}
+          </span>
+        </div>
       </div>
+
       <section aria-labelledby="teaching-heading">
         <h2 id="teaching-heading" className="mb-3 text-xl font-semibold">
           Skills offered to teach ({profile.offeredSkills.length})
@@ -119,6 +136,7 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
           </ul>
         )}
       </section>
+
       <section aria-labelledby="learning-heading">
         <h2 id="learning-heading" className="mb-3 text-xl font-semibold">
           Skills wanted to learn ({profile.wantedSkills.length})
@@ -143,14 +161,15 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
           </ul>
         )}
       </section>
-      <AssessmentLegend />
     </div>
   );
 }
+
 export default function PublicProfilePage() {
   const { userId } = useParams();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [error, setError] = useState("");
+
   useEffect(() => {
     let live = true;
     setProfile(null);
@@ -166,10 +185,22 @@ export default function PublicProfilePage() {
       live = false;
     };
   }, [userId]);
+
   return (
     <main className="min-h-screen knoxite-surface p-4 text-slate-900 dark:text-slate-100">
       <div className="mx-auto max-w-4xl space-y-5">
-        <Button asChild variant="outline" size="sm" className="rounded-lg"><Link to="/knox-hub"><ArrowLeft className="size-4" aria-hidden="true" />Back to KnoxHub</Link></Button>
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="rounded-lg border-blue-200 bg-blue-50/80 text-blue-700 hover:bg-blue-100 hover:text-blue-800 dark:border-blue-800/80 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 dark:hover:text-blue-200"
+        >
+          <Link to="/knox-hub">
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Back to KnoxHub
+          </Link>
+        </Button>
+
         <div className="rounded-2xl border bg-white p-5 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
           {error ? (
             <p role="alert">{error}</p>
@@ -179,6 +210,7 @@ export default function PublicProfilePage() {
             <LoadingContent layout="profile" label="Loading student portfolio..." />
           )}
         </div>
+
         {profile && profile.id !== currentAccountId() && (
           <Link
             to={`/report?userId=${encodeURIComponent(profile.id)}`}
