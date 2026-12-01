@@ -116,21 +116,31 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
           Skills offered to teach ({profile.offeredSkills.length})
         </h2>
         {!profile.offeredSkills.length ? (
-          <p>No teaching skills listed.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            No teaching skills listed.
+          </p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {profile.offeredSkills.map((skill) => (
               <li
                 key={skill.id}
-                className="space-y-2 rounded-xl border border-slate-200 p-4 dark:border-slate-700"
+                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/40"
               >
-                <p className="break-words font-semibold capitalize">
-                  {skill.name}
-                </p>
-                <p className="text-xs capitalize text-slate-500 dark:text-slate-300">
-                  {skill.category}
-                </p>
-                <AssessmentBadge tier={skill.tier} />
+                <div>
+                  <div className="bg-blue-600 px-4 py-2 text-white">
+                    <span className="text-[11px] font-extrabold uppercase tracking-widest">
+                      {skill.category}
+                    </span>
+                  </div>
+                  <div className="p-4">
+                    <p className="break-words text-base font-bold capitalize text-slate-900 dark:text-white">
+                      {skill.name}
+                    </p>
+                  </div>
+                </div>
+                <div className="px-4 pb-4">
+                  <AssessmentBadge tier={skill.tier} />
+                </div>
               </li>
             ))}
           </ul>
@@ -142,20 +152,26 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
           Skills wanted to learn ({profile.wantedSkills.length})
         </h2>
         {!profile.wantedSkills.length ? (
-          <p>No learning goals listed.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            No learning goals listed.
+          </p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {profile.wantedSkills.map((skill) => (
               <li
                 key={skill.id}
-                className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"
+                className="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/40"
               >
-                <p className="break-words font-semibold capitalize">
-                  {skill.name}
-                </p>
-                <p className="text-xs capitalize text-slate-500 dark:text-slate-300">
-                  {skill.category}
-                </p>
+                <div className="bg-emerald-600 px-4 py-2 text-white">
+                  <span className="text-[11px] font-extrabold uppercase tracking-widest">
+                    {skill.category}
+                  </span>
+                </div>
+                <div className="p-4">
+                  <p className="break-words text-base font-bold capitalize text-slate-900 dark:text-white">
+                    {skill.name}
+                  </p>
+                </div>
               </li>
             ))}
           </ul>
