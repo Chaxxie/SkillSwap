@@ -41,9 +41,6 @@ export function ExchangeSummary({ swap }: { swap: any }) {
           teach={[teach]}
           hideIcons
           cardClassName="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/70"
-          learnLabelClassName="text-xs font-semibold text-slate-700 dark:text-slate-300"
-          teachLabelClassName="text-xs font-semibold text-blue-700 dark:text-blue-400"
-          skillTitleClassName="text-sm font-bold text-slate-900 dark:text-slate-100"
         />
       )}
 

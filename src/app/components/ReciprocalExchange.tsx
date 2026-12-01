@@ -8,7 +8,7 @@ export function ReciprocalExchange({
   hideIcons = false,
   cardClassName = "rounded-xl bg-slate-50 p-4 dark:bg-slate-800/70",
   learnLabelClassName = "text-slate-700 dark:text-slate-300",
-  teachLabelClassName = "text-blue-700 dark:text-blue-400",
+  teachLabelClassName = "text-slate-700 dark:text-slate-300",
 }: {
   learn: Skill[];
   teach: Skill[];
@@ -21,20 +21,20 @@ export function ReciprocalExchange({
 
   const entries = [
     {
-      label: "What you'll learn",
+      label: "Learning",
       skills: learn,
       labelClass: learnLabelClassName,
     },
     {
-      label: "What you'll teach",
+      label: "Teaching",
       skills: teach,
       labelClass: teachLabelClassName,
     },
   ];
 
   return (
-    <section aria-labelledby={`${id}-exchange`} className="@container space-y-2">
-      <h4 id={`${id}-exchange`} className="text-sm font-bold">
+    <section aria-labelledby={`${id}-exchange`} className="@container">
+      <h4 id={`${id}-exchange`} className="sr-only">
         Your Skill Exchange
       </h4>
       <dl className="grid grid-cols-1 gap-2 @[22rem]:grid-cols-2">

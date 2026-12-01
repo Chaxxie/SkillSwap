@@ -22,6 +22,12 @@ import {
 } from "lucide-react";
 import { API_BASE_URL } from "@/config";
 
+const primaryButtonClass =
+  "bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-600 dark:text-white dark:hover:bg-blue-500";
+
+const secondaryButtonClass =
+  "border-blue-200 bg-blue-50/80 text-blue-700 hover:bg-blue-100 hover:text-blue-800 dark:border-blue-800/80 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 dark:hover:text-blue-200";
+
 export default function SwapDetailsPage() {
   const { swapId } = useParams();
   const navigate = useNavigate();
@@ -84,7 +90,11 @@ export default function SwapDetailsPage() {
         <span role="alert" className="text-slate-900 dark:text-slate-100 font-bold text-sm">
           {error || syncError || "Exchange details are unavailable."}
         </span>
-        {!loading && <Button variant="outline" onClick={() => void fetchDetails()}>Refresh</Button>}
+        {!loading && (
+          <Button variant="outline" className={secondaryButtonClass} onClick={() => void fetchDetails()}>
+            Refresh
+          </Button>
+        )}
       </div>
     );
   }
@@ -122,6 +132,7 @@ export default function SwapDetailsPage() {
         {active && (
           <Button
             variant="outline"
+            className={secondaryButtonClass}
             onClick={() => navigate(`/chat?partnerId=${swap.partner.id}&swapId=${swap.id}`)}
           >
             <MessageSquare className="mr-2 size-4" />
@@ -139,20 +150,21 @@ export default function SwapDetailsPage() {
 
         <Card className="overflow-hidden rounded-3xl border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <CardContent className="space-y-6 p-5 sm:p-6">
-            <ExchangeSummary
-              swap={swap}
-              hideStatusPill
-              hideSkillIcons
-              skillCardClassName="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"
-              teachLabelClassName="text-xs font-semibold text-blue-700 dark:text-blue-400"
-              learnLabelClassName="text-xs font-semibold text-slate-700 dark:text-slate-300"
-            />
+            <ExchangeSummary swap={swap} />
             <div className="flex flex-wrap gap-3 border-t border-slate-200 pt-4 dark:border-slate-700">
-              <Button variant="outline" onClick={() => navigate(`/swap-agreement/${swap.id}`)}>
+              <Button
+                variant="outline"
+                className={secondaryButtonClass}
+                onClick={() => navigate(`/swap-agreement/${swap.id}`)}
+              >
                 {swap.status === "PENDING_AGREEMENT" ? "Review Agreement" : "View Agreement"}
               </Button>
               {swap.status === "CONFIRMED" && swap.integrityVerified && (
-                <Button variant="outline" onClick={() => navigate(`/calendar?swapId=${swap.id}`)}>
+                <Button
+                  variant="outline"
+                  className={secondaryButtonClass}
+                  onClick={() => navigate(`/calendar?swapId=${swap.id}`)}
+                >
                   {schedulableSessionNumbers(swap).length ? "Schedule Sessions" : "View Sessions"}
                 </Button>
               )}
@@ -203,10 +215,13 @@ export default function SwapDetailsPage() {
 
             <div className="flex flex-wrap gap-3">
               {swap.status === "PENDING_AGREEMENT" && (
-                <Button onClick={() => navigate(`/swap-agreement/${swap.id}`)}>Review and Approve Agreement</Button>
+                <Button className={primaryButtonClass} onClick={() => navigate(`/swap-agreement/${swap.id}`)}>
+                  Review and Approve Agreement
+                </Button>
               )}
               {swap.status === "CONFIRMED" && swap.integrityVerified && !iAmDone && (
                 <Button
+                  className={primaryButtonClass}
                   disabled={isUpdating || !!syncError || swap.confirmationEligibility?.eligible !== true}
                   onClick={() => {
                     setCompletedAt("");
@@ -218,16 +233,26 @@ export default function SwapDetailsPage() {
                 </Button>
               )}
               {readyToReview && (
-                <Button disabled={!!syncError} onClick={() => navigate(`/reputation?swapId=${swap.id}&partnerId=${swap.partner.id}`)}>
+                <Button
+                  className={primaryButtonClass}
+                  disabled={!!syncError}
+                  onClick={() => navigate(`/reputation?swapId=${swap.id}&partnerId=${swap.partner.id}`)}
+                >
                   Rate Your Swap Partner
                 </Button>
               )}
               {ownReview && (
-                <Button variant="outline" onClick={() => navigate(`/reputation?swapId=${swap.id}`)}>
+                <Button
+                  variant="outline"
+                  className={secondaryButtonClass}
+                  onClick={() => navigate(`/reputation?swapId=${swap.id}`)}
+                >
                   View Your Review
                 </Button>
               )}
-              <Button variant="outline" onClick={() => void fetchDetails()}>Refresh status</Button>
+              <Button variant="outline" className={secondaryButtonClass} onClick={() => void fetchDetails()}>
+                Refresh status
+              </Button>
             </div>
 
             {swap.status === "CONFIRMED" && !iAmDone && (
