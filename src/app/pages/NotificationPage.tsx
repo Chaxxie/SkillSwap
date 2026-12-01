@@ -277,6 +277,7 @@ export default function NotificationPage() {
                       swap={swap}
                       isReceiver={true}
                       onAction={handleSwapAction}
+                      onNavigate={navigate}
                       isLoading={actionLoading === swap.id}
                     />
                   ))
@@ -293,6 +294,7 @@ export default function NotificationPage() {
                       swap={swap}
                       isReceiver={false}
                       onCancel={() => handleCancelRequest(swap.id, "request")}
+                      onNavigate={navigate}
                       isLoading={actionLoading === swap.id}
                     />
                   ))
@@ -308,6 +310,7 @@ export default function NotificationPage() {
                       key={swap.id}
                       swap={swap}
                       isReceiver={swap.receiverId === currentUserId}
+                      onNavigate={navigate}
                       isLoading={actionLoading === swap.id}
                     />
                   ))
@@ -326,6 +329,7 @@ function SwapRequestItem({
   isReceiver,
   onAction,
   onCancel,
+  onNavigate,
   isLoading,
 }: any) {
   const isPending = swap.status === "PENDING";
@@ -427,7 +431,7 @@ function SwapRequestItem({
               size="sm"
               variant="outline"
               className={`rounded-lg text-xs font-bold ${secondaryButtonClass}`}
-              onClick={() => navigate(`/swap-agreement/${swap.linkedSwap.id}`)}
+              onClick={() => onNavigate?.(`/swap-agreement/${swap.linkedSwap.id}`)}
             >
               <FileCheck className="size-3.5" aria-hidden="true" />
               {swap.linkedSwap.status === "PENDING_AGREEMENT"
@@ -439,7 +443,7 @@ function SwapRequestItem({
               size="sm"
               variant="outline"
               className={`rounded-lg text-xs font-bold ${secondaryButtonClass}`}
-              onClick={() => navigate(`/swap-details/${swap.linkedSwap.id}`)}
+              onClick={() => onNavigate?.(`/swap-details/${swap.linkedSwap.id}`)}
             >
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
               Track Swap

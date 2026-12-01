@@ -30,6 +30,35 @@ const primaryButtonClass =
 const secondaryButtonClass =
   "border-blue-200 bg-blue-50/80 text-blue-700 hover:bg-blue-100 hover:text-blue-800 dark:border-blue-800/80 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 dark:hover:text-blue-200";
 
+const FILLER_WORDS = new Set([
+  "microsoft",
+  "fundamental",
+  "fundamentals",
+  "programming",
+  "introduction",
+  "intro",
+  "basic",
+  "basics",
+  "advanced",
+  "course",
+  "for",
+  "of",
+  "the",
+  "and",
+]);
+
+const shortSkillLabel = (name?: string) => {
+  if (!name?.trim()) return "Skill";
+  const words = name
+    .trim()
+    .split(/\s+/)
+    .filter((w) => !FILLER_WORDS.has(w.toLowerCase()));
+
+  const base = words.length > 0 ? words : name.trim().split(/\s+/);
+  const label = base.slice(0, 2).join(" ");
+  return label.length > 14 ? `${label.slice(0, 13)}…` : label;
+};
+
 export default function ChatPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -86,11 +115,14 @@ export default function ChatPage() {
           const formatted = activeSwaps.map((s: any) => {
             const partner =
               s.requesterId === currentUser.id ? s.receiver : s.requester;
+            const offeredName = s.offeredSkill?.name || "";
+            const wantedName = s.wantedSkill?.name || "";
             return {
               id: partner.id,
               swapId: s.id,
               user: partner.name,
-              swapInfo: `${s.offeredSkill.name} ↔ ${s.wantedSkill.name}`,
+              swapInfo: `${shortSkillLabel(offeredName)} ↔ ${shortSkillLabel(wantedName)}`,
+              fullSwapInfo: `${offeredName} ↔ ${wantedName}`,
               avatarFallback: partner.name.charAt(0),
               avatarUrl: partner.avatarUrl,
             };
@@ -98,13 +130,19 @@ export default function ChatPage() {
 
           setConversations(formatted);
 
+          const isDesktop = window.innerWidth >= 768;
+
           if (urlPartnerId) {
             const target = formatted.find(
               (c: any) =>
                 c.id === urlPartnerId && (!urlSwapId || c.swapId === urlSwapId),
             );
-            if (target) setSelectedPartner(target);
-          } else if (formatted.length > 0 && !selectedPartner) {
+            if (target) {
+              setSelectedPartner(target);
+            } else if (isDesktop && formatted.length > 0) {
+              setSelectedPartner(formatted[0]);
+            }
+          } else if (isDesktop && formatted.length > 0 && !selectedPartner) {
             setSelectedPartner(formatted[0]);
           }
         }
@@ -326,7 +364,7 @@ export default function ChatPage() {
                               {conv.avatarFallback}
                             </AvatarFallback>
                           </Avatar>
-                          <div className="flex-1 min-w-0">
+                          <div className="flex-1 min-w-0 pr-1">
                             <h3
                               className={`font-bold text-sm truncate ${
                                 isSelected
@@ -337,6 +375,7 @@ export default function ChatPage() {
                               {conv.user}
                             </h3>
                             <p
+                              title={conv.fullSwapInfo}
                               className={`text-[10px] truncate uppercase font-bold tracking-wider mt-0.5 ${
                                 isSelected
                                   ? "text-blue-100"
@@ -358,7 +397,7 @@ export default function ChatPage() {
           <Card
             className={`${
               !selectedPartner ? "hidden md:flex" : "flex"
-            } col-span-12 md:col-span-8 bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 flex flex-col overflow-hidden h-full rounded-3xl shadow-xs`}
+            } col-span-12 md:col-span-8 bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 flex-col overflow-hidden h-full rounded-3xl shadow-xs`}
           >
             {selectedPartner ? (
               <>
@@ -381,7 +420,7 @@ export default function ChatPage() {
                           {selectedPartner.user}
                         </CardTitle>
                         <p className="text-[10px] md:text-xs text-blue-600 dark:text-blue-400 font-semibold truncate">
-                          {selectedPartner.swapInfo}
+                          {selectedPartner.fullSwapInfo || selectedPartner.swapInfo}
                         </p>
                       </div>
                     </div>
@@ -462,7 +501,7 @@ export default function ChatPage() {
                 </CardContent>
               </>
             ) : (
-              <div className="flex-1 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 p-4 text-center text-xs">
+              <div className="hidden md:flex flex-1 flex-col items-center justify-center text-slate-400 dark:text-slate-500 p-4 text-center text-xs">
                 Select an active exchange thread from the left to start
                 messaging.
               </div>
