@@ -94,10 +94,15 @@ export default function MySkillsPage() {
   const normalizedSelected = newSkillName.trim().toLowerCase();
   const matchesSkill = (skill: any) =>
     (selectedPresetKey && skill.presetKey === selectedPresetKey) ||
-    (normalizedSelected && skill.name?.trim().toLowerCase() === normalizedSelected);
+    (normalizedSelected &&
+      skill.name?.trim().toLowerCase() === normalizedSelected);
 
-  const alreadyInOffered = Boolean(normalizedSelected && offeredSkills.some(matchesSkill));
-  const alreadyInWanted = Boolean(normalizedSelected && wantedSkills.some(matchesSkill));
+  const alreadyInOffered = Boolean(
+    normalizedSelected && offeredSkills.some(matchesSkill),
+  );
+  const alreadyInWanted = Boolean(
+    normalizedSelected && wantedSkills.some(matchesSkill),
+  );
 
   const duplicateConflictMessage =
     skillType === "offer" && alreadyInOffered
@@ -341,7 +346,11 @@ export default function MySkillsPage() {
                 )}
 
                 <Button
-                  disabled={saving || !selectedPresetKey || Boolean(duplicateConflictMessage)}
+                  disabled={
+                    saving ||
+                    !selectedPresetKey ||
+                    Boolean(duplicateConflictMessage)
+                  }
                   type="submit"
                   className="w-full bg-blue-600 hover:bg-blue-700 h-11 font-bold text-xs text-white rounded-xl shadow-md shadow-blue-600/20 mt-2"
                 >
@@ -415,20 +424,14 @@ export default function MySkillsPage() {
                   <span className="font-semibold text-slate-800 dark:text-slate-200">
                     Not Assessed:
                   </span>{" "}
-                  Basic assessment not passed yet.
+                  Basic knowledge assessment not passed yet.
                 </li>
                 <li>
                   <span className="font-semibold text-slate-800 dark:text-slate-200">
                     Amateur:
                   </span>{" "}
-                  Basic assessment passed.
-                </li>
-                <li>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">
-                    Verified:
-                  </span>{" "}
-                  Scenario-based reasoning assessment passed (not a formal
-                  certification or live coding check).
+                  Basic multiple-choice assessment passed (demonstrates
+                  foundational familiarity, not formal certification).
                 </li>
               </ul>
             </details>
@@ -588,10 +591,6 @@ function SkillCard({
 }) {
   const isBlue = variant === "blue";
   const navigate = useNavigate();
-  const activeAttemptId =
-    skill.tier === "AMATEUR"
-      ? skill.activeAdvancedAttemptId
-      : skill.activeBasicAttemptId;
 
   return (
     <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col justify-between">
@@ -629,35 +628,28 @@ function SkillCard({
 
       {isBlue && (
         <div className="px-5 pb-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
-          {skill.tier !== "VERIFIED" &&
-          (activeAttemptId ||
-            (skill.tier === "AMATEUR"
-              ? skill.advancedAvailable
-              : skill.basicAvailable)) ? (
+          {skill.tier === "NOT_ASSESSED" &&
+          (skill.activeBasicAttemptId || skill.basicAvailable) ? (
             <Button
               size="sm"
               variant="outline"
               className={`rounded-lg ${secondaryButtonClass}`}
               onClick={() =>
                 navigate(
-                  activeAttemptId
-                    ? `/assessments/${activeAttemptId}`
+                  skill.activeBasicAttemptId
+                    ? `/assessments/${skill.activeBasicAttemptId}`
                     : `/assessments/offerings/${skill.offeringId}`,
                 )
               }
             >
-              {activeAttemptId
+              {skill.activeBasicAttemptId
                 ? "Resume Assessment"
-                : skill.tier === "AMATEUR"
-                  ? "Upgrade to Verified"
-                  : "Take Assessment"}
+                : "Take Assessment"}
             </Button>
           ) : (
-            skill.tier !== "VERIFIED" && (
+            skill.tier === "NOT_ASSESSED" && (
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                {skill.tier === "AMATEUR"
-                  ? "Advanced unavailable"
-                  : "Assessment Unavailable"}
+                Assessment Unavailable
               </span>
             )
           )}
