@@ -597,7 +597,7 @@ function SkillCard({
     <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col justify-between">
       <div>
         <div
-          className={`px-5 py-2.5 flex items-center justify-between ${
+          className={`px-5 py-2 flex items-center justify-between gap-2 ${
             isBlue
               ? "bg-blue-600 text-white"
               : "bg-emerald-600 text-white"
@@ -606,9 +606,10 @@ function SkillCard({
           <span className="text-[11px] font-extrabold uppercase tracking-widest">
             {skill.category}
           </span>
+          {isBlue && <AssessmentBadge tier={skill.tier} />}
         </div>
 
-        <div className="p-5 flex items-start justify-between gap-3">
+        <div className="px-5 py-4 flex items-center justify-between gap-3">
           <h3 className="text-lg font-black text-slate-900 dark:text-white capitalize break-words">
             {skill.name}
           </h3>
@@ -617,7 +618,7 @@ function SkillCard({
             variant="ghost"
             size="icon"
             onClick={onDelete}
-            className="text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors rounded-xl shrink-0 -mt-1 -mr-1"
+            className="text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors rounded-xl shrink-0"
             title="Remove Skill"
             aria-label={`Remove ${skill.name}`}
           >
@@ -627,8 +628,7 @@ function SkillCard({
       </div>
 
       {isBlue && (
-        <div className="px-5 pb-5 flex min-w-0 flex-col items-start gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
-          <AssessmentBadge tier={skill.tier} />
+        <div className="px-5 pb-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
           {skill.tier !== "VERIFIED" &&
           (activeAttemptId ||
             (skill.tier === "AMATEUR"
@@ -654,11 +654,11 @@ function SkillCard({
             </Button>
           ) : (
             skill.tier !== "VERIFIED" && (
-              <p className="text-xs text-slate-500 dark:text-slate-300">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 {skill.tier === "AMATEUR"
-                  ? "Advanced assessment unavailable"
+                  ? "Advanced unavailable"
                   : "Assessment Unavailable"}
-              </p>
+              </span>
             )
           )}
           <Button

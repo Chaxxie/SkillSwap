@@ -124,22 +124,18 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
             {profile.offeredSkills.map((skill) => (
               <li
                 key={skill.id}
-                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/40"
+                className="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/40"
               >
-                <div>
-                  <div className="bg-blue-600 px-4 py-2 text-white">
-                    <span className="text-[11px] font-extrabold uppercase tracking-widest">
-                      {skill.category}
-                    </span>
-                  </div>
-                  <div className="p-4">
-                    <p className="break-words text-base font-bold capitalize text-slate-900 dark:text-white">
-                      {skill.name}
-                    </p>
-                  </div>
-                </div>
-                <div className="px-4 pb-4">
+                <div className="flex items-center justify-between gap-2 bg-blue-600 px-4 py-2 text-white">
+                  <span className="text-[11px] font-extrabold uppercase tracking-widest">
+                    {skill.category}
+                  </span>
                   <AssessmentBadge tier={skill.tier} />
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="break-words text-base font-bold capitalize text-slate-900 dark:text-white">
+                    {skill.name}
+                  </p>
                 </div>
               </li>
             ))}
@@ -167,7 +163,7 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
                     {skill.category}
                   </span>
                 </div>
-                <div className="p-4">
+                <div className="px-4 py-3.5">
                   <p className="break-words text-base font-bold capitalize text-slate-900 dark:text-white">
                     {skill.name}
                   </p>
