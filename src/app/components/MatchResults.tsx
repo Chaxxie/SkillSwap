@@ -17,13 +17,6 @@ export function MatchResults({
 
   return (
     <div className="space-y-6">
-      {!isHub && (
-        <p className="text-sm text-slate-600 dark:text-slate-300">
-          Every listed student meets your reciprocal skill requirements. A
-          missing score means there is not enough validated evidence to
-          calculate a match score. You can still request a swap.
-        </p>
-      )}
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-slate-200 pb-3 dark:border-slate-800">
         <h3 className="font-semibold text-slate-900 dark:text-slate-100">
           {isHub ? "Active student profiles" : "Compatible students"}
@@ -50,7 +43,7 @@ export function MatchResults({
             Students who haven't completed a rated swap yet—still open for
             requests.
           </p>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
             {awaitingEvidence.map((peer) => (
               <MatchCard
                 key={peer.id}
@@ -73,7 +66,7 @@ export function MatchResults({
           >
             Ranked Student Matches ({scored.length})
           </h3>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
             {scored.map((peer) => (
               <MatchCard
                 key={peer.id}
