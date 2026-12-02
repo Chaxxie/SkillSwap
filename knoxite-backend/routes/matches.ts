@@ -117,8 +117,20 @@ export function matchesRouter(db: PrismaClient, config: AppConfig) {
       where: { id: userId },
       select: {
         ...academicSelect,
-        offeringLinks: { where: { isActive: true }, select: { skillId: true } },
-        wantedSkills: { select: { id: true } },
+        isSuspended: true,
+        role: true,
+        email: true,
+        emailVerifiedAt: true,
+        offeringLinks: {
+          where: { isActive: true },
+          select: {
+            skillId: true,
+            skill: { select: { id: true, name: true, category: true } },
+          },
+        },
+        wantedSkills: {
+          select: { id: true, name: true, category: true },
+        },
       },
     });
     if (!me) throw new HttpError(404, "User not found.");
@@ -166,6 +178,50 @@ export function matchesRouter(db: PrismaClient, config: AppConfig) {
         (!config.verificationRequired || c.emailVerifiedAt),
     );
 
+    // Aggregate campus-wide supply & demand across ALL eligible active students (including current user)
+    const trendMap = new Map<
+      string,
+      {
+        key: string;
+        name: string;
+        category: string;
+        offered: number;
+        wanted: number;
+        total: number;
+      }
+    >();
+
+    const recordSkill = (
+      skill: { id?: string; name: string; category?: string | null },
+      direction: "offered" | "wanted",
+    ) => {
+      const name = skill.name.trim();
+      const key = skill.id || name.toLowerCase();
+      const category = (skill.category || "other").toLowerCase();
+      const existing = trendMap.get(key) ?? {
+        key,
+        name,
+        category,
+        offered: 0,
+        wanted: 0,
+        total: 0,
+      };
+      existing[direction] += 1;
+      existing.total += 1;
+      trendMap.set(key, existing);
+    };
+
+    const meEligible =
+      !me.isSuspended &&
+      me.role === "USER" &&
+      studentEmailAllowed(me.email, config) &&
+      (!config.verificationRequired || Boolean(me.emailVerifiedAt));
+
+    if (meEligible) {
+      me.offeringLinks.forEach((link) => recordSkill(link.skill, "offered"));
+      me.wantedSkills.forEach((skill) => recordSkill(skill, "wanted"));
+    }
+
     const metrics = await loadUserMetrics(
       db,
       eligible.map((c) => c.id),
@@ -174,6 +230,9 @@ export function matchesRouter(db: PrismaClient, config: AppConfig) {
     const hubListings = eligible
       .map((c) => {
         const publicUser = publicPortfolio(c);
+        publicUser.offeredSkills.forEach((s) => recordSkill(s, "offered"));
+        publicUser.wantedSkills.forEach((s) => recordSkill(s, "wanted"));
+
         const m = metrics.get(c.id)!;
         const proximity = academicProximity(academicInfo(me), academicInfo(c));
         const calculated = wrmr(
@@ -217,7 +276,10 @@ export function matchesRouter(db: PrismaClient, config: AppConfig) {
         return compareMatches(a, b);
       });
 
-    res.json(hubListings);
+    res.json({
+      listings: hubListings,
+      skillTrends: Array.from(trendMap.values()),
+    });
   });
 
   return router;
