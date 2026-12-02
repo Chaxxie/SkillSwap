@@ -2,6 +2,7 @@ import { LoadingContent } from "@/app/components/PageSkeleton";
 import { useAccountTheme } from "@/app/lib/theme";
 import { authenticatedFetch } from "@/app/lib/api";
 import { MatchResults } from "@/app/components/MatchResults";
+import { HelpGuideDialog } from "@/app/components/HelpGuideDialog";
 import { logoutSession } from "@/app/lib/api";
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router";
@@ -261,6 +262,8 @@ export default function DashboardPage() {
                 {successMessage}
               </Badge>
             )}
+
+            <HelpGuideDialog />
 
             <div>
               <Button

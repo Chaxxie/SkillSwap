@@ -417,7 +417,7 @@ export default function MySkillsPage() {
                 </TabsList>
                 <Button
                   onClick={() => setIsAddSkillOpen(true)}
-                  className="h-10 shrink-0 rounded-xl bg-blue-600 px-5 text-xs font-bold text-white shadow-md shadow-blue-600/20 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/30 active:translate-y-0 active:scale-95"
+                  className="h-11 shrink-0 rounded-xl bg-blue-600 px-7 sm:px-8 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-600/20 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/30 active:translate-y-0 active:scale-95" 
                 >
                   + Add Skill
                 </Button>

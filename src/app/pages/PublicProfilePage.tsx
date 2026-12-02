@@ -4,7 +4,6 @@ import { LoadingContent } from "@/app/components/PageSkeleton";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "@/app/lib/api";
-import { MetricPolicyNotice } from "@/app/components/MetricPolicyNotice";
 import { currentAccountId } from "@/app/lib/theme";
 import {
   AssessmentBadge,
@@ -38,7 +37,6 @@ export interface PublicProfile {
 export function PortfolioContent({ profile }: { profile: PublicProfile }) {
   return (
     <div className="space-y-7">
-      <MetricPolicyNotice />
       {!profile.department && profile.proposedDepartment && (
         <p className="rounded-lg border border-amber-300 p-3 text-sm">
           Proposed college: {profile.proposedDepartment.name}. Campus

@@ -1,5 +1,4 @@
 import { MatchCard, PeerMatch } from "./MatchCard";
-import { MetricPolicyNotice } from "./MetricPolicyNotice";
 
 export function MatchResults({
   matches,
@@ -18,7 +17,6 @@ export function MatchResults({
 
   return (
     <div className="space-y-6">
-      <MetricPolicyNotice matching />
       {!isHub && (
         <p className="text-sm text-slate-600 dark:text-slate-300">
           Every listed student meets your reciprocal skill requirements. A

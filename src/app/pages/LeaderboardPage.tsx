@@ -15,7 +15,6 @@ import {
 } from "@/app/components/ui/tabs";
 import { ArrowLeft } from "lucide-react";
 import { api } from "@/app/lib/api";
-import { MetricPolicyNotice } from "@/app/components/MetricPolicyNotice";
 
 export default function LeaderboardPage() {
   const navigate = useNavigate();
@@ -94,9 +93,8 @@ export default function LeaderboardPage() {
         </header>
       </div>
 
-      {/* 2. MAIN CONTENT */}
+     
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 pt-8 pb-24 space-y-6 relative z-10">
-        <MetricPolicyNotice leaderboard />
         {error && (
           <p
             role="alert"
