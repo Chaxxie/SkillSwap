@@ -1,5 +1,10 @@
-import { useMemo, useState } from "react";
-import { GraduationCap, BookOpen } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  GraduationCap,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 
 const SKILL_CATEGORIES = [
   "technology",
@@ -11,6 +16,8 @@ const SKILL_CATEGORIES = [
   "academic",
   "other",
 ] as const;
+
+const CARDS_PER_PAGE = 9;
 
 export interface SkillTrendItem {
   key: string;
@@ -57,6 +64,16 @@ function getSupplyDemandStatus(offered: number, wanted: number) {
   };
 }
 
+function getVisiblePages(current: number, total: number): (number | "...")[] {
+  if (total <= 5) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  if (current <= 3) return [1, 2, 3, 4, "...", total];
+  if (current >= total - 2)
+    return [1, "...", total - 3, total - 2, total - 1, total];
+  return [1, "...", current - 1, current, current + 1, "...", total];
+}
+
 export function KnoxHubSupplyDemand({
   skillTrends,
   matches,
@@ -68,7 +85,12 @@ export function KnoxHubSupplyDemand({
   const [sort, setSort] = useState<
     "active" | "demand" | "supply" | "alphabetical"
   >("active");
-  const [limit, setLimit] = useState<"6" | "10" | "all">("10");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  // Reset to page 1 whenever filters or sort order change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [category, search, sort]);
 
   const analytics = useMemo(() => {
     const source: SkillTrendItem[] =
@@ -131,14 +153,25 @@ export function KnoxHubSupplyDemand({
         return b.total - a.total || b.wanted - a.wanted || byName;
       });
 
-    const visible =
-      limit === "all" ? filtered : filtered.slice(0, Number(limit));
+    const totalPages = Math.max(1, Math.ceil(filtered.length / CARDS_PER_PAGE));
+    const safePage = Math.min(currentPage, totalPages);
+    const startIndex = (safePage - 1) * CARDS_PER_PAGE;
+    const visible = filtered.slice(startIndex, startIndex + CARDS_PER_PAGE);
 
     return {
       skills: visible,
       totalMatching: filtered.length,
+      totalPages,
+      safePage,
+      rangeStart: filtered.length === 0 ? 0 : startIndex + 1,
+      rangeEnd: Math.min(startIndex + CARDS_PER_PAGE, filtered.length),
     };
-  }, [skillTrends, matches, category, search, sort, limit]);
+  }, [skillTrends, matches, category, search, sort, currentPage]);
+
+  const visiblePages = useMemo(
+    () => getVisiblePages(analytics.safePage, analytics.totalPages),
+    [analytics.safePage, analytics.totalPages],
+  );
 
   return (
     <section
@@ -182,8 +215,8 @@ export function KnoxHubSupplyDemand({
         </div>
       </div>
 
-      {/* Student-Friendly Filter & Sort Controls */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* 3-Column Filter & Sort Controls */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <label className="space-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
           <span>Category</span>
           <select
@@ -224,28 +257,74 @@ export function KnoxHubSupplyDemand({
             <option value="alphabetical">Alphabetical (A–Z)</option>
           </select>
         </label>
-
-        <label className="space-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
-          <span>Entries shown</span>
-          <select
-            value={limit}
-            onChange={(e) => setLimit(e.target.value as any)}
-            className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 px-3 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-2 focus:outline-blue-600"
-          >
-            <option value="6">Top 6</option>
-            <option value="10">Top 10</option>
-            <option value="all">
-              All Active Skills ({analytics.totalMatching})
-            </option>
-          </select>
-        </label>
       </div>
 
-      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-        <p role="status">
-          Showing {analytics.skills.length} of {analytics.totalMatching} active
-          skills
-        </p>
+      {/* Pagination Bar & Status Line (right below Category) */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {analytics.totalPages > 1 && (
+            <nav
+              aria-label="Skill pages"
+              className="inline-flex items-center gap-1.5"
+            >
+              <button
+                type="button"
+                aria-label="Previous page"
+                disabled={analytics.safePage <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                className="size-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/70 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="size-4" />
+              </button>
+
+              {visiblePages.map((page, idx) =>
+                page === "..." ? (
+                  <span
+                    key={`ellipsis-${idx}`}
+                    className="px-1.5 text-xs font-semibold text-slate-400 select-none"
+                  >
+                    …
+                  </span>
+                ) : (
+                  <button
+                    key={page}
+                    type="button"
+                    aria-current={
+                      analytics.safePage === page ? "page" : undefined
+                    }
+                    onClick={() => setCurrentPage(page)}
+                    className={`size-8 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      analytics.safePage === page
+                        ? "bg-blue-600 text-white shadow-xs"
+                        : "border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ),
+              )}
+
+              <button
+                type="button"
+                aria-label="Next page"
+                disabled={analytics.safePage >= analytics.totalPages}
+                onClick={() =>
+                  setCurrentPage((p) => Math.min(analytics.totalPages, p + 1))
+                }
+                className="size-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/70 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+              >
+                <ChevronRight className="size-4" />
+              </button>
+            </nav>
+          )}
+
+          <p role="status" className="text-xs text-slate-500 dark:text-slate-400">
+            {analytics.totalMatching === 0
+              ? "Showing 0 active skills"
+              : `Showing ${analytics.rangeStart}–${analytics.rangeEnd} of ${analytics.totalMatching} active skills`}
+          </p>
+        </div>
+
         {(category || search) && (
           <button
             type="button"
@@ -253,9 +332,9 @@ export function KnoxHubSupplyDemand({
               setCategory("");
               setSearch("");
             }}
-            className="font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+            className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
           >
-            Clear chart filters
+            Clear filters
           </button>
         )}
       </div>
