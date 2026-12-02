@@ -290,7 +290,7 @@ export default function ProfilePage() {
                   >
                     <div className="min-w-0 text-center">
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-widest block mb-0.5">
-                        Peer Rating
+                        Student Rating
                       </span>
                       <div className="flex items-center justify-center gap-1">
                         <Star className="size-3.5 fill-amber-400 text-amber-400" />

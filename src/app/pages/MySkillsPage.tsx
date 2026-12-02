@@ -106,13 +106,13 @@ export default function MySkillsPage() {
 
   const duplicateConflictMessage =
     skillType === "offer" && alreadyInOffered
-      ? "This skill is already in your Teaches list."
+      ? "This skill is already in your Can Teach list."
       : skillType === "want" && alreadyInWanted
-        ? "This skill is already in your Wants to Learn list."
+        ? "This skill is already in your Want to Learn list."
         : skillType === "offer" && alreadyInWanted
-          ? "Already listed under Wants to Learn — remove it there first before adding it to Teaches."
+          ? "Already listed under Want to Learn — remove it there first before adding it to Can Teach."
           : skillType === "want" && alreadyInOffered
-            ? "Already listed under Teaches — remove it there first before adding it to Wants to Learn."
+            ? "Already listed under Can Teach — remove it there first before adding it to Want to Learn."
             : "";
 
   const handleAddSkill = async (e: React.FormEvent) => {
@@ -201,7 +201,7 @@ export default function MySkillsPage() {
         {message}
       </p>
       <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-        Add skills to your matrix so KnoxHub can pair you with compatible peers.
+        Add skills to your profile so KnoxHub can find compatible students.
       </p>
       <Button
         onClick={() => {
@@ -284,10 +284,10 @@ export default function MySkillsPage() {
                     </SelectTrigger>
                     <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100">
                       <SelectItem value="offer">
-                        Teaches (Offer a skill)
+                       Can Teach (Offer a skill)
                       </SelectItem>
                       <SelectItem value="want">
-                        Wants to Learn (Request a skill)
+                       Want to Learn (Request a skill)
                       </SelectItem>
                     </SelectContent>
                   </Select>
@@ -378,102 +378,77 @@ export default function MySkillsPage() {
           <LoadingContent layout="cards" label="Loading your skills..." />
         ) : (
           <>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div className="space-y-1">
-                <h1
-                  ref={skillsTitleRef}
-                  tabIndex={-1}
-                  className="text-3xl font-black text-slate-900 dark:text-white tracking-tight"
-                >
-                  My Skills
-                </h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                  Manage the topics you can mentor others in and the subjects you
-                  want to learn in return.
-                </p>
-              </div>
-
-              <Button
-                onClick={() => setIsAddSkillOpen(true)}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs h-10 px-5 self-start sm:self-auto shrink-0 shadow-md shadow-blue-600/20 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-600/30 active:translate-y-0 active:scale-95"
-              >
-                + Add Skill
-              </Button>
-            </div>
-
-            {error && !isAddSkillOpen && (
-              <p role="alert" className="text-red-700 dark:text-red-300">
-                {error}
-              </p>
-            )}
-            {notice && (
-              <p
-                role="status"
-                className="rounded-xl border border-slate-200/90 bg-white p-4 text-sm font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-              >
-                {notice}
-              </p>
-            )}
-
-            <details className="rounded-2xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-800 dark:bg-slate-900">
-              <summary className="cursor-pointer font-semibold text-slate-700 dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-blue-600">
-                About skill badges
-              </summary>
-              <ul className="mt-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
-                <li>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">
-                    Not Assessed:
-                  </span>{" "}
-                  Basic knowledge assessment not passed yet.
-                </li>
-                <li>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">
-                    Amateur:
-                  </span>{" "}
-                  Basic multiple-choice assessment passed (demonstrates
-                  foundational familiarity, not formal certification).
-                </li>
-              </ul>
-            </details>
+            <h1
+              ref={skillsTitleRef}
+              tabIndex={-1}
+              className="text-3xl font-black text-slate-900 dark:text-white tracking-tight"
+            >
+              Set up your skill profile
+            </h1>
 
             <Tabs
               value={activeTab}
               onValueChange={(val: any) => setActiveTab(val)}
-              className="space-y-6"
+              className="space-y-4"
             >
-              <TabsList className="grid w-full max-w-md grid-cols-2 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 h-12 p-1 rounded-2xl shadow-xs">
-                <TabsTrigger
-                  value="offered"
-                  style={{
-                    backgroundColor:
-                      activeTab === "offered" ? "#2563EB" : "transparent",
-                    color: activeTab === "offered" ? "#ffffff" : undefined,
-                  }}
-                  className={`rounded-xl font-bold text-xs sm:text-sm transition-all border-0 ring-0 outline-none ${
-                    activeTab === "offered"
-                      ? "text-white"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                  }`}
-                >
-                  Teaches ({offeredSkills.length})
-                </TabsTrigger>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <TabsList className="inline-flex h-12 w-fit max-w-full items-center gap-1 rounded-2xl border border-slate-200/90 bg-slate-100 p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                  <TabsTrigger
+                    value="offered"
+                    className="h-full flex-none rounded-xl border-0 px-3.5 text-xs font-bold text-slate-700 transition-all hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-600 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-sm dark:text-slate-300 dark:hover:text-white"
+                  >
+                    Can Teach ({offeredSkills.length})
+                  </TabsTrigger>
 
-                <TabsTrigger
-                  value="wanted"
-                  style={{
-                    backgroundColor:
-                      activeTab === "wanted" ? "#059669" : "transparent",
-                    color: activeTab === "wanted" ? "#ffffff" : undefined,
-                  }}
-                  className={`rounded-xl font-bold text-xs sm:text-sm transition-all border-0 ring-0 outline-none ${
-                    activeTab === "wanted"
-                      ? "text-white"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                  }`}
+                  <TabsTrigger
+                    value="wanted"
+                    className="h-full flex-none rounded-xl border-0 px-3.5 text-xs font-bold text-slate-700 transition-all hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-600 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-sm dark:text-slate-300 dark:hover:text-white"
+                  >
+                    Want to Learn ({wantedSkills.length})
+                  </TabsTrigger>
+                </TabsList>
+                <Button
+                  onClick={() => setIsAddSkillOpen(true)}
+                  className="h-10 shrink-0 rounded-xl bg-blue-600 px-5 text-xs font-bold text-white shadow-md shadow-blue-600/20 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/30 active:translate-y-0 active:scale-95"
                 >
-                  Wants to Learn ({wantedSkills.length})
-                </TabsTrigger>
-              </TabsList>
+                  + Add Skill
+                </Button>
+              </div>
+
+              {error && !isAddSkillOpen && (
+                <p role="alert" className="text-red-700 dark:text-red-300">
+                  {error}
+                </p>
+              )}
+              {notice && (
+                <p
+                  role="status"
+                  className="rounded-xl border border-slate-200/90 bg-white p-4 text-sm font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                >
+                  {notice}
+                </p>
+              )}
+
+              <details className="w-fit max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-800 dark:bg-slate-900">
+                <summary className="cursor-pointer font-semibold text-slate-700 dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-blue-600">
+                  About skill badges
+                </summary>
+                <ul className="mt-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+                  <li>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                      Not Assessed:
+                    </span>{" "}
+                    Basic knowledge assessment not passed yet.
+                  </li>
+                  <li>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                      Amateur:
+                    </span>{" "}
+                    Basic multiple-choice assessment passed (demonstrates
+                    foundational familiarity, not formal certification).
+                  </li>
+                </ul>
+              </details>
 
               <TabsContent value="offered" className="mt-0">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

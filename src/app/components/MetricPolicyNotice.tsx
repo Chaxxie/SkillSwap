@@ -6,10 +6,10 @@ export function MetricPolicyNotice({ leaderboard = false, matching = false }: { 
       <Info className="size-4 shrink-0" aria-hidden="true" />{matching ? "How matching works" : "About ratings and exchanges"}<ChevronDown className="size-4 shrink-0 group-open:rotate-180" aria-hidden="true" />
     </summary>
     <div className="mt-2 space-y-2">
-      {matching && <p>Compatible peers offer a skill you want to learn and want a skill you can teach. All listed students meet these reciprocal requirements, including students without a match score.</p>}
-      <p>Ratings and completion rates are averaged for each partner first, then equally across partners. Repeated exchanges retain their history without giving one partner extra weight.</p>
-      {matching && <><p>Match scores combine peer ratings (50%), completion (30%), and academic similarity (20%). The percentage represents a share of the maximum 100-point ranking score, not a probability of swap success. Assessment badges do not affect scores.</p><p>A missing score means there is not enough validated evidence to calculate a match score. These students remain eligible for swaps; their display order is not a quality rating.</p></>}
-      {leaderboard && <p>Leaderboards require completed exchanges with at least two distinct partners. This requirement does not restrict reciprocal matching or swaps.</p>}
+      {matching && <p>You need a skill they offer and one they want that you can teach. That makes a mutual match.</p>}
+      <p>Ratings and completion are averaged across each student's exchange partners, so repeat swaps with one person don't outweigh feedback from others.</p>
+      {matching && <><p>Scores use student ratings (50%), completed swaps (30%), and academic similarity (20%). They show ranking, not swap success. Skill badges don't affect scores.</p><p>No score yet? Students can still match and request swaps; unranked placement isn't a quality rating.</p></>}
+      {leaderboard && <p>Leaderboards require completed exchanges with at least two different students. Matching and swaps have no such requirement.</p>}
     </div>
   </details>;
 }

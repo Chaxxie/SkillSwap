@@ -172,7 +172,7 @@ export default function LeaderboardPage() {
                   Top Mentors
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Ranked by peer ratings across completed swaps.
+                  Ranked by student ratings across completed swaps.
                 </p>
               </div>
 
@@ -213,7 +213,7 @@ export default function LeaderboardPage() {
                             {mentor.name}
                           </h3>
                           <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md border border-blue-200/60 dark:border-blue-800/60 mt-0.5">
-                            Peer Mentor
+                            Student Mentor
                           </span>
                         </div>
                       </div>

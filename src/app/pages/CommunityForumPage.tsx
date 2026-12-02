@@ -153,7 +153,7 @@ export default function CommunityForumPage() {
               Discussions
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Ask technical questions, share study resources, or seek advice from peers.
+              Ask technical questions, share study resources, or seek advice from other students.
             </p>
           </div>
 
@@ -313,7 +313,7 @@ export default function CommunityForumPage() {
                 No active discussions yet
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Be the first to start a thread and spark a conversation with peers on campus.
+                Be the first to start a thread and spark a conversation with other students on campus.
               </p>
               {!isCreating && (
                 <Button

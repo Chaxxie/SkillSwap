@@ -91,7 +91,7 @@ export function MatchCard({
         </div>
         <div className="flex shrink-0 items-center gap-2 text-slate-500 dark:text-slate-400">
           <span className="hidden text-xs font-medium sm:inline">
-            {expanded ? "Actions" : "Details"}
+            {expanded ? "Hide" : "Show"}
           </span>
           <ChevronDown
             aria-hidden="true"

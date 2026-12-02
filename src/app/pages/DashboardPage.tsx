@@ -498,7 +498,7 @@ export default function DashboardPage() {
                         No active bilateral swaps yet
                       </p>
                       <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                        Connect with a compatible peer below or explore the KnoxHub
+                        Connect with a compatible student below or explore the KnoxHub
                         board to start your first knowledge exchange.
                       </p>
                     </div>
@@ -523,7 +523,7 @@ export default function DashboardPage() {
                 <div className="dashboard-section-heading flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                      Compatible Peer Matches
+                      Compatible Student Matches
                     </h2>
                   </div>
                   <Button

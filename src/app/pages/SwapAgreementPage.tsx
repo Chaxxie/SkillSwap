@@ -456,7 +456,7 @@ export default function SwapAgreementPage() {
                 </Avatar>
                 <div className="min-w-0 flex-1">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 block">
-                    Peer Partner
+                    Student Partner
                   </span>
                   <p className="font-bold text-slate-900 dark:text-white text-sm break-words mt-0.5">
                     {participants.partner.name}
@@ -602,7 +602,7 @@ export default function SwapAgreementPage() {
               <div className="text-xs text-slate-700 dark:text-slate-300 space-y-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 max-h-48 overflow-y-auto leading-relaxed">
                 <p>
                   <strong>1. Reliability:</strong> I will arrive at scheduled
-                  peer sessions promptly and prepared.
+                  sessions promptly and prepared for my student partner.
                 </p>
                 <p>
                   <strong>2. Reciprocity:</strong> I will provide authentic,

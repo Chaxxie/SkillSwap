@@ -228,22 +228,17 @@ export default function KnoxHubPage() {
       </div>
 
       {/* 2. MAIN HUB CONTENT */}
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-8 pb-20 space-y-8 relative z-10">
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-8 pb-20 space-y-8 relative z-10 rounded-3xl bg-slate-50/70 dark:bg-slate-950/30">
         {isLoading ? (
           <KnoxHubSkeleton showAnalytics={showAnalytics} />
         ) : (
           <>
             {/* TOP INTRO & SEARCH / FILTER TOOLBAR */}
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 rounded-3xl border border-slate-200/80 bg-white/80 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
               <div className="space-y-2.5">
                 <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
                   Explore Active Student Skills
                 </h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
-                  Browse skills shared across KnoxHub, filter to compatible
-                  reciprocal matches, or click a bar in the supply & demand
-                  chart to filter by skill.
-                </p>
 
                 {/* Marketplace View Toggle */}
                 <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80">
@@ -252,8 +247,8 @@ export default function KnoxHubPage() {
                     onClick={() => setViewMode("all")}
                     className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       viewMode === "all"
-                        ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs"
-                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                        ? "bg-blue-600 text-white shadow-sm"
+                        : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
                     All Active Skills ({matches.length})
@@ -263,8 +258,8 @@ export default function KnoxHubPage() {
                     onClick={() => setViewMode("matches")}
                     className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       viewMode === "matches"
-                        ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-2xs"
-                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                        ? "bg-blue-600 text-white shadow-sm"
+                        : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
                     Compatible Matches ({reciprocalCount})
@@ -326,7 +321,7 @@ export default function KnoxHubPage() {
                       Skill Supply & Demand Across Active Profiles
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {`Comparison of skills being taught versus skills requested across ${matches.length} active student ${matches.length === 1 ? "profile" : "profiles"}.`}
+                      See what students are teaching vs. looking to learn.
                     </p>
                   </div>
 
@@ -521,7 +516,7 @@ export default function KnoxHubPage() {
                       </span>
                       <span className="font-bold text-emerald-700 dark:text-emerald-400 capitalize">
                         {selectedMatch.matchingWantedSkills?.[0]?.name ||
-                          "Peer Skill"}
+                          "Student Skill"}
                       </span>
                     </div>
                   </div>
