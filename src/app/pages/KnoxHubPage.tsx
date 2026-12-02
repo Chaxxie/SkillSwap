@@ -23,6 +23,9 @@ export default function KnoxHubPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Marketplace mode: "all" active student skills vs "matches" reciprocal only
+  const [viewMode, setViewMode] = useState<"all" | "matches">("all");
+
   // Search & Filter State for the Hub
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSkillFilter, setActiveSkillFilter] = useState<string | null>(
@@ -40,10 +43,10 @@ export default function KnoxHubPage() {
   const [requestError, setRequestError] = useState("");
 
   useEffect(() => {
-    fetchMatches();
+    fetchHubListings();
   }, []);
 
-  const fetchMatches = async () => {
+  const fetchHubListings = async () => {
     try {
       const token = localStorage.getItem("knoxite_token");
       if (!token) {
@@ -51,7 +54,7 @@ export default function KnoxHubPage() {
         return;
       }
 
-      const response = await authenticatedFetch(`${API_BASE_URL}/matches`, {
+      const response = await authenticatedFetch(`${API_BASE_URL}/matches/hub`, {
         headers: {
           Authorization: `Bearer ${token}`,
           "bypass-tunnel-reminder": "true",
@@ -72,7 +75,7 @@ export default function KnoxHubPage() {
     }
   };
 
-  // DATA ANALYTICS ENGINE: Aggregates Supply (Teaches) vs Demand (Wants)
+  // DATA ANALYTICS ENGINE: Aggregates Supply (Teaches) vs Demand (Wants) across all active profiles
   const skillAnalytics = useMemo(() => {
     const counts: Record<
       string,
@@ -101,19 +104,24 @@ export default function KnoxHubPage() {
       .sort((a, b) => b.total - a.total)
       .slice(0, 6);
 
-    const activeSkills = realSkills;
-
     const maxCount = Math.max(
-      ...activeSkills.map((s) => Math.max(s.offered, s.wanted)),
+      ...realSkills.map((s) => Math.max(s.offered, s.wanted)),
       1,
     );
 
-    return { skills: activeSkills, maxCount };
+    return { skills: realSkills, maxCount };
   }, [matches]);
 
-  // Filter hub cards by search query or clicked analytics bar
+  const reciprocalCount = useMemo(
+    () => matches.filter((peer) => peer.isReciprocal).length,
+    [matches],
+  );
+
+  // Filter hub cards by view mode, search query, or clicked analytics bar
   const filteredMatches = useMemo(() => {
     return matches.filter((peer) => {
+      if (viewMode === "matches" && !peer.isReciprocal) return false;
+
       const q = (activeSkillFilter || searchQuery).toLowerCase().trim();
       if (!q) return true;
 
@@ -127,7 +135,7 @@ export default function KnoxHubPage() {
 
       return nameMatch || offeredMatch || wantedMatch;
     });
-  }, [matches, searchQuery, activeSkillFilter]);
+  }, [matches, viewMode, searchQuery, activeSkillFilter]);
 
   const handleSubmitSwapRequest = async () => {
     if (!selectedMatch) return;
@@ -163,8 +171,13 @@ export default function KnoxHubPage() {
       setSuccessMessage(`Swap request sent to ${selectedMatch.name}!`);
       setTimeout(() => setSuccessMessage(""), 4000);
       setSelectedMatch(null);
+      fetchHubListings();
     } catch (error: any) {
-      setRequestError(error instanceof Error ? error.message : "Unable to send this swap request. Please retry.");
+      setRequestError(
+        error instanceof Error
+          ? error.message
+          : "Unable to send this swap request. Please retry.",
+      );
     } finally {
       setIsRequesting(false);
     }
@@ -172,12 +185,9 @@ export default function KnoxHubPage() {
 
   return (
     <div className="min-h-screen knoxite-surface text-slate-900 dark:text-slate-100 font-sans flex flex-col relative overflow-x-hidden transition-colors duration-200">
-      {/* SUBTLE ARCHITECTURAL GRID */}
-
       {/* 1. FLOATING GLASS HEADER */}
       <div className="sticky top-4 z-30 px-4 sm:px-6">
         <header className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-5 py-3.5 rounded-2xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-xs">
-          {/* Left: Clean Return Arrow + KnoxHub Brand */}
           <div className="flex items-center gap-2.5">
             <Button
               variant="ghost"
@@ -207,7 +217,6 @@ export default function KnoxHubPage() {
             </Link>
           </div>
 
-          {/* Right: Success Notification if sent */}
           <div className="flex items-center gap-2.5">
             {successMessage && (
               <Badge className="bg-emerald-600 text-white font-semibold px-3 py-1 rounded-lg">
@@ -226,14 +235,41 @@ export default function KnoxHubPage() {
           <>
             {/* TOP INTRO & SEARCH / FILTER TOOLBAR */}
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-              <div className="space-y-1">
+              <div className="space-y-2.5">
                 <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-                  Explore Available Skill Swaps
+                  Explore Active Student Skills
                 </h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
-                  Browse reciprocal student matches or click a bar in the supply &
-                  demand distribution chart to filter by skill.
+                  Browse skills shared across KnoxHub, filter to compatible
+                  reciprocal matches, or click a bar in the supply & demand
+                  chart to filter by skill.
                 </p>
+
+                {/* Marketplace View Toggle */}
+                <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("all")}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      viewMode === "all"
+                        ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                    }`}
+                  >
+                    All Active Skills ({matches.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("matches")}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      viewMode === "matches"
+                        ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-2xs"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                    }`}
+                  >
+                    Compatible Matches ({reciprocalCount})
+                  </button>
+                </div>
               </div>
 
               {/* Unified Action Controls */}
@@ -287,14 +323,13 @@ export default function KnoxHubPage() {
                       )}
                     </div>
                     <h2 className="text-lg font-black text-slate-900 dark:text-white mt-1.5">
-                      Skills Among Your Compatible Profiles
+                      Skill Supply & Demand Across Active Profiles
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {`Comparison of skills being taught versus skills requested across ${matches.length} compatible profiles.`}
+                      {`Comparison of skills being taught versus skills requested across ${matches.length} active student ${matches.length === 1 ? "profile" : "profiles"}.`}
                     </p>
                   </div>
 
-                  {/* Graph Legend */}
                   <div className="flex items-center gap-5 text-xs font-bold shrink-0">
                     <div className="flex items-center gap-2">
                       <span className="size-3 rounded-xs bg-blue-600 inline-block" />
@@ -311,7 +346,6 @@ export default function KnoxHubPage() {
                   </div>
                 </div>
 
-                {/* Bar Chart Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5">
                   {skillAnalytics.skills.map((item) => {
                     const offeredWidth = Math.max(
@@ -345,9 +379,7 @@ export default function KnoxHubPage() {
                           </span>
                         </div>
 
-                        {/* Dual Horizontal Bars */}
                         <div className="space-y-1.5">
-                          {/* Supply Bar (Blue) */}
                           <div className="flex items-center gap-2">
                             <span className="w-12 text-[10px] font-bold uppercase text-blue-600 dark:text-blue-400 text-right shrink-0">
                               Teaches
@@ -363,7 +395,6 @@ export default function KnoxHubPage() {
                             </span>
                           </div>
 
-                          {/* Demand Bar (Emerald) */}
                           <div className="flex items-center gap-2">
                             <span className="w-12 text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400 text-right shrink-0">
                               Wants
@@ -411,20 +442,21 @@ export default function KnoxHubPage() {
                   No hub listings match your filter
                 </h2>
                 <p className="text-slate-500 dark:text-slate-400 text-xs max-w-sm mx-auto">
-                  Try clearing your search filter or adding more skills to your
-                  profile.
+                  Try clearing your search filter, switching tabs, or adding more
+                  skills to your profile.
                 </p>
-                {(searchQuery || activeSkillFilter) && (
+                {(searchQuery || activeSkillFilter || viewMode !== "all") && (
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => {
                       setSearchQuery("");
                       setActiveSkillFilter(null);
+                      setViewMode("all");
                     }}
                     className="rounded-xl text-xs font-bold border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
-                    Show All Listings
+                    Show All Active Skills
                   </Button>
                 )}
               </div>
@@ -433,13 +465,19 @@ export default function KnoxHubPage() {
                 matches={filteredMatches}
                 onRequest={setSelectedMatch}
                 idPrefix="hub-matches"
+                mode={viewMode === "all" ? "hub" : "matches"}
               />
             )}
 
             {/* 3. REQUEST SWAP MODAL */}
             <Dialog
               open={!!selectedMatch}
-              onOpenChange={(open) => {if(!open){setSelectedMatch(null);setRequestError("");}}}
+              onOpenChange={(open) => {
+                if (!open) {
+                  setSelectedMatch(null);
+                  setRequestError("");
+                }
+              }}
             >
               <DialogContent className="max-w-[90vw] md:max-w-md rounded-3xl p-6 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                 <DialogHeader className="space-y-1">
@@ -454,7 +492,14 @@ export default function KnoxHubPage() {
                     .
                   </DialogDescription>
                 </DialogHeader>
-                {requestError && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{requestError}</p>}
+                {requestError && (
+                  <p
+                    role="alert"
+                    className="text-sm text-red-700 dark:text-red-300"
+                  >
+                    {requestError}
+                  </p>
+                )}
 
                 {selectedMatch && (
                   <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs my-1">
@@ -525,7 +570,6 @@ export default function KnoxHubPage() {
 function KnoxHubSkeleton({ showAnalytics }: { showAnalytics: boolean }) {
   return (
     <div aria-busy="true" aria-label="Loading matches..." className="space-y-8 animate-pulse">
-      {/* Toolbar skeleton matching title left + input & toggle right */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div className="space-y-2">
           <div className="h-9 w-72 sm:w-80 rounded-xl bg-slate-200/80 dark:bg-slate-800" />
@@ -538,7 +582,6 @@ function KnoxHubSkeleton({ showAnalytics }: { showAnalytics: boolean }) {
         </div>
       </div>
 
-      {/* Analytics card skeleton matching 2-column supply/demand grid */}
       {showAnalytics && (
         <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
@@ -573,7 +616,6 @@ function KnoxHubSkeleton({ showAnalytics }: { showAnalytics: boolean }) {
         </section>
       )}
 
-      {/* Match cards grid skeleton */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {Array.from({ length: 6 }).map((_, index) => (
           <div
