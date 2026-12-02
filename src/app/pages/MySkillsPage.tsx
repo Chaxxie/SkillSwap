@@ -392,7 +392,7 @@ export default function MySkillsPage() {
               className="space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <TabsList className="inline-flex h-12 w-fit max-w-full items-center gap-1 rounded-2xl border border-slate-200/90 bg-slate-100 p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                <TabsList className="inline-flex h-12 w-fit max-w-full items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                   <TabsTrigger
                     value="offered"
                     className="h-full flex-none rounded-xl border-0 px-3.5 text-xs font-bold text-slate-700 transition-all hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-600 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-sm dark:text-slate-300 dark:hover:text-white"
@@ -402,7 +402,7 @@ export default function MySkillsPage() {
 
                   <TabsTrigger
                     value="wanted"
-                    className="h-full flex-none rounded-xl border-0 px-3.5 text-xs font-bold text-slate-700 transition-all hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-600 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-sm dark:text-slate-300 dark:hover:text-white"
+                    className="h-full flex-none rounded-xl border-0 px-3.5 text-xs font-bold text-slate-700 transition-all hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-emerald-600 data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-sm dark:text-slate-300 dark:hover:text-white"
                   >
                     Want to Learn ({wantedSkills.length})
                   </TabsTrigger>

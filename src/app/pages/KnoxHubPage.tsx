@@ -241,7 +241,7 @@ export default function KnoxHubPage() {
                 </h1>
 
                 {/* Marketplace View Toggle */}
-                <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80">
+                <div className="inline-flex items-center p-1 rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                   <button
                     type="button"
                     onClick={() => setViewMode("all")}
