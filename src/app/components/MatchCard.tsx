@@ -1,8 +1,7 @@
 import { Link } from "react-router";
-import { useId, useState } from "react";
-import { ReciprocalExchange } from "./ReciprocalExchange";
-import { Button } from "@/app/components/ui/button";
-import { AssessmentBadge, AssessmentTier } from "./AssessmentBadge";
+import { KeyboardEvent, MouseEvent, useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { AssessmentTier } from "./AssessmentBadge";
 
 export interface PeerMatch {
   id: string;
@@ -32,7 +31,6 @@ export function MatchCard({
   peer: PeerMatch;
   onRequest: () => void;
 }) {
-  const detail = peer.matchDetails;
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
   const isReciprocal =
@@ -40,163 +38,109 @@ export function MatchCard({
     (Boolean(peer.matchingOfferedSkills?.length) &&
       Boolean(peer.matchingWantedSkills?.length));
 
+  const toggleExpanded = () => setExpanded((current) => !current);
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      toggleExpanded();
+    }
+  };
+  const stopCardClick = (event: MouseEvent<HTMLElement>) => {
+    event.stopPropagation();
+  };
+
   return (
     <article
+      role="button"
+      tabIndex={0}
       aria-label={`${peer.name} ${isReciprocal ? "reciprocal match" : "skill profile"}`}
-      className="@container flex flex-col justify-between gap-5 rounded-3xl border border-slate-200 bg-white p-5 text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+      aria-expanded={expanded}
+      aria-controls={listId}
+      onClick={toggleExpanded}
+      onKeyDown={handleKeyDown}
+      className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm transition hover:border-blue-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-blue-500/60"
     >
-      {detail.uniqueRatingPartners !== undefined && (
-        <p className="text-xs text-slate-500 dark:text-slate-300">
-          Peer feedback from {detail.uniqueRatingPartners} distinct{" "}
-          {detail.uniqueRatingPartners === 1 ? "partner" : "partners"}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           {peer.avatarUrl ? (
             <img
               src={peer.avatarUrl}
               referrerPolicy="no-referrer"
-              className="size-11 rounded-xl object-cover"
+              className="size-11 shrink-0 rounded-xl object-cover"
               alt=""
             />
           ) : (
             <span
               aria-hidden="true"
-              className="flex size-11 items-center justify-center rounded-xl bg-blue-100 text-blue-900"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 font-semibold text-blue-900 dark:bg-blue-950 dark:text-blue-200"
             >
-              {peer.name[0]}
+              {peer.name[0] || "?"}
             </span>
           )}
-          <h3 className="min-w-0 break-words font-bold">{peer.name}</h3>
-        </div>
-        <p className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-800 dark:bg-blue-950 dark:text-blue-200">
-          {peer.matchScore === null
-            ? "Unranked"
-            : `${peer.matchScore.toFixed(1)}% Match Score`}
-        </p>
-      </div>
-
-      {isReciprocal &&
-        !!peer.matchingOfferedSkills?.length &&
-        !!peer.matchingWantedSkills?.length && (
-          <ReciprocalExchange
-            learn={peer.matchingOfferedSkills}
-            teach={peer.matchingWantedSkills}
-          />
-        )}
-
-      <div className="space-y-2 text-xs leading-relaxed">
-        <p>
-          Peer rating:{" "}
-          {detail.averageRating === null
-            ? "No validated ratings"
-            : `${detail.averageRating.toFixed(1)}/5 (${detail.ratingCount} reviews)`}
-        </p>
-        <p>
-          Exchange completion:{" "}
-          {detail.completionRate === null
-            ? "Insufficient reliable history"
-            : `${(detail.completionRate * 100).toFixed(1)}%`}
-        </p>
-        <p>
-          Academic similarity:{" "}
-          {detail.proximity.value === null
-            ? "Unavailable"
-            : `${Math.round(detail.proximity.value * 100)}%`}
-          . {detail.proximity.reason}
-        </p>
-        {detail.uniqueRatingPartners === 1 && (
-          <p>
-            Limited evidence: peer feedback comes from one partner. The score
-            can change as more validated exchanges are recorded.
-          </p>
-        )}
-        {peer.matchScore === null && (
-          <div className="space-y-1">
-            <p>
-              {isReciprocal
-                ? `Reciprocal match; ranking awaits: ${detail.missing.join("; ")}.`
-                : `Ranking awaits: ${detail.missing.join("; ")}.`}
+          <div className="min-w-0">
+            <h3 className="break-words text-base font-semibold text-slate-900 dark:text-white">
+              {peer.name}
+            </h3>
+            <p className="mt-1 inline-flex rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-200">
+              {peer.matchScore === null
+                ? "Unranked"
+                : `${peer.matchScore.toFixed(1)}% Match Score`}
             </p>
-            {isReciprocal && (
-              <p>You can request a swap while this score is unavailable.</p>
-            )}
           </div>
-        )}
-        {!isReciprocal && (
-          <p className="text-slate-500 dark:text-slate-400">
-            Add a matching skill to your profile to unlock a bilateral swap with{" "}
-            {peer.name}.
-          </p>
-        )}
+        </div>
+        <div className="flex shrink-0 items-center gap-2 text-slate-500 dark:text-slate-400">
+          <span className="hidden text-xs font-medium sm:inline">
+            {expanded ? "Actions" : "Details"}
+          </span>
+          <ChevronDown
+            aria-hidden="true"
+            className={`size-4 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+          />
+        </div>
       </div>
 
-      <div>
-        <h4 className="mb-2 text-sm font-bold">Teaches</h4>
-        {peer.offeredSkills.length > 0 ? (
-          <ul id={`${listId}-teaches`} className="space-y-2">
-            {(expanded ? peer.offeredSkills : peer.offeredSkills.slice(0, 3)).map(
-              (s) => (
-                <li key={s.id} className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm capitalize">{s.name}</span>
-                  <AssessmentBadge tier={s.tier} />
-                </li>
-              ),
-            )}
-          </ul>
-        ) : (
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            No offered skills listed yet.
-          </p>
-        )}
-      </div>
-
-      <div>
-        <h4 className="mb-2 text-sm font-bold">Wants to learn</h4>
-        {peer.wantedSkills.length > 0 ? (
-          <p id={`${listId}-wants`} className="break-words text-sm capitalize">
-            {(expanded ? peer.wantedSkills : peer.wantedSkills.slice(0, 3))
-              .map((s) => s.name)
-              .join(", ")}
-          </p>
-        ) : (
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            No learning goals listed yet.
-          </p>
-        )}
-        {(peer.offeredSkills.length > 3 || peer.wantedSkills.length > 3) && (
-          <button
-            type="button"
-            aria-expanded={expanded}
-            aria-controls={`${listId}-teaches ${listId}-wants`}
-            className="mt-3 rounded text-sm font-semibold text-blue-700 underline focus-visible:outline-2 dark:text-blue-300"
-            onClick={() => setExpanded((v) => !v)}
+      <div
+        id={listId}
+        aria-hidden={!expanded}
+        className={`grid transition-all duration-200 ease-in-out ${
+          expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div
+            className={`mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800 ${
+              expanded ? "visible" : "invisible"
+            }`}
           >
-            {expanded
-              ? "Show fewer skills"
-              : `Show all skills (${peer.offeredSkills.length} teaching, ${peer.wantedSkills.length} learning)`}
-          </button>
-        )}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Link
-          to={`/students/${peer.id}`}
-          className="rounded-lg border border-blue-300 px-3 py-2 text-sm font-semibold text-blue-700 focus-visible:ring-2 dark:text-blue-300"
-        >
-          View Profile
-        </Link>
-        <Button
-          onClick={onRequest}
-          disabled={!isReciprocal || peer.hasActiveSwap}
-        >
-          {peer.hasActiveSwap
-            ? "Active / Pending Swap"
-            : isReciprocal
-              ? "Request Swap"
-              : "No Mutual Skill Match"}
-        </Button>
+            <Link
+              to={`/students/${peer.id}`}
+              onClick={stopCardClick}
+              className="rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-blue-900 dark:text-blue-300 dark:hover:bg-blue-950/50"
+            >
+              View Profile to See Skills
+            </Link>
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                if (isReciprocal && !peer.hasActiveSwap) onRequest();
+              }}
+              disabled={!isReciprocal || peer.hasActiveSwap}
+              className={`rounded-lg px-3 py-2 text-sm font-semibold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                isReciprocal && !peer.hasActiveSwap
+                  ? "bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600"
+                  : "cursor-not-allowed bg-slate-400"
+              }`}
+            >
+              {peer.hasActiveSwap
+                ? "Active / Pending Swap"
+                : isReciprocal
+                  ? "Request Swap"
+                  : "No Mutual Skill Match"}
+            </button>
+          </div>
+        </div>
       </div>
     </article>
   );

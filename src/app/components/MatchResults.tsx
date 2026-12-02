@@ -29,15 +29,9 @@ export function MatchResults({
           {isHub ? "Active student profiles" : "Compatible peers"}
         </h3>
         <p role="status" className="text-sm text-slate-600 dark:text-slate-300">
-          {matches.length}{" "}
           {isHub
-            ? matches.length === 1
-              ? "student found"
-              : "students found"
-            : matches.length === 1
-              ? "match"
-              : "matches"}{" "}
-          found
+            ? `${matches.length} ${matches.length === 1 ? "student found" : "students found"}`
+            : `${matches.length} ${matches.length === 1 ? "match" : "matches"} found`}
         </p>
       </div>
       {awaitingEvidence.length > 0 && (
