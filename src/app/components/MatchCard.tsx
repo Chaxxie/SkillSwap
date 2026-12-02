@@ -24,12 +24,50 @@ export interface PeerMatch {
   };
 }
 
+function getMatchedSkillBadge(
+  peer: PeerMatch,
+  rawQuery: string | null | undefined,
+) {
+  const query = (rawQuery ?? "").trim().toLowerCase();
+  if (!query) return null;
+
+  const offeredMatches = (peer.offeredSkills ?? []).filter((s) =>
+    s.name?.toLowerCase().includes(query),
+  );
+  const wantedMatches = (peer.wantedSkills ?? []).filter((s) =>
+    s.name?.toLowerCase().includes(query),
+  );
+
+  const totalMatches = offeredMatches.length + wantedMatches.length;
+  if (totalMatches === 0) return null;
+
+  if (offeredMatches.length > 0) {
+    return {
+      prefix: "Teaches",
+      skillName: offeredMatches[0].name,
+      extraCount: totalMatches - 1,
+      className:
+        "bg-blue-50/90 text-blue-700 border-blue-200/80 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/50",
+    };
+  }
+
+  return {
+    prefix: "Wants",
+    skillName: wantedMatches[0].name,
+    extraCount: totalMatches - 1,
+    className:
+      "bg-emerald-50/90 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/50",
+  };
+}
+
 export function MatchCard({
   peer,
   onRequest,
+  skillFilter,
 }: {
   peer: PeerMatch;
   onRequest: () => void;
+  skillFilter?: string | null;
 }) {
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
@@ -38,6 +76,7 @@ export function MatchCard({
     (Boolean(peer.matchingOfferedSkills?.length) &&
       Boolean(peer.matchingWantedSkills?.length));
   const canRequestSwap = Boolean(isReciprocal && !peer.hasActiveSwap);
+  const matchedBadge = getMatchedSkillBadge(peer, skillFilter);
 
   const toggleExpanded = () => setExpanded((current) => !current);
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -83,11 +122,30 @@ export function MatchCard({
             <h3 className="break-words text-base font-semibold text-slate-900 dark:text-white">
               {peer.name}
             </h3>
-            <p className="mt-1 inline-flex rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-200">
-              {peer.matchScore === null
-                ? "Unranked"
-                : `${peer.matchScore.toFixed(1)}% Match Score`}
-            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex shrink-0 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-200">
+                {peer.matchScore === null
+                  ? "Unranked"
+                  : `${peer.matchScore.toFixed(1)}% Match Score`}
+              </span>
+
+              {matchedBadge && (
+                <span
+                  title={`${matchedBadge.prefix}: ${matchedBadge.skillName}`}
+                  className={`inline-flex max-w-[220px] items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${matchedBadge.className}`}
+                >
+                  <span className="shrink-0 opacity-80">
+                    {matchedBadge.prefix}:
+                  </span>
+                  <span className="truncate">{matchedBadge.skillName}</span>
+                  {matchedBadge.extraCount > 0 && (
+                    <span className="shrink-0 opacity-75">
+                      +{matchedBadge.extraCount}
+                    </span>
+                  )}
+                </span>
+              )}
+            </div>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2 text-slate-500 dark:text-slate-400">

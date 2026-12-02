@@ -391,6 +391,7 @@ export default function KnoxHubPage() {
                 onRequest={setSelectedMatch}
                 idPrefix="hub-matches"
                 mode={viewMode === "all" ? "hub" : "matches"}
+                skillFilter={activeSkillFilter || searchQuery}
               />
             )}
 

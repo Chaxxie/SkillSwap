@@ -5,11 +5,13 @@ export function MatchResults({
   onRequest,
   idPrefix,
   mode = "matches",
+  skillFilter = null,
 }: {
   matches: PeerMatch[];
   onRequest: (peer: PeerMatch) => void;
   idPrefix: string;
   mode?: "matches" | "hub";
+  skillFilter?: string | null;
 }) {
   const awaitingEvidence = matches.filter((peer) => peer.matchScore === null);
   const scored = matches.filter((peer) => peer.matchScore !== null);
@@ -49,6 +51,7 @@ export function MatchResults({
                 key={peer.id}
                 peer={peer}
                 onRequest={() => onRequest(peer)}
+                skillFilter={skillFilter}
               />
             ))}
           </div>
@@ -72,6 +75,7 @@ export function MatchResults({
                 key={peer.id}
                 peer={peer}
                 onRequest={() => onRequest(peer)}
+                skillFilter={skillFilter}
               />
             ))}
           </div>
