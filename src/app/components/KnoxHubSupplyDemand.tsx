@@ -40,27 +40,27 @@ function getSupplyDemandStatus(offered: number, wanted: number) {
     return {
       label: "Needs Mentors",
       className:
-        "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/60",
+        "bg-amber-50/90 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/50",
     };
   }
   if (wanted > offered) {
     return {
       label: "High Demand",
       className:
-        "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/60",
+        "bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/50",
     };
   }
   if (offered > wanted) {
     return {
       label: "Mentors Available",
       className:
-        "bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200/80 dark:border-blue-800/60",
+        "bg-blue-50/90 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200/80 dark:border-blue-800/50",
     };
   }
   return {
     label: "Balanced",
     className:
-      "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700",
+      "bg-slate-100/90 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700",
   };
 }
 
@@ -178,41 +178,24 @@ export function KnoxHubSupplyDemand({
       aria-label="Skill Supply and Demand"
       className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-5"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            {activeSkillFilter && (
-              <button
-                type="button"
-                onClick={() => onSelectSkill(null)}
-                className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 hover:bg-blue-100 transition-colors cursor-pointer"
-              >
-                Filtered directory by: {activeSkillFilter} ×
-              </button>
-            )}
+      <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+        {activeSkillFilter && (
+          <div className="mb-1.5">
+            <button
+              type="button"
+              onClick={() => onSelectSkill(null)}
+              className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 hover:bg-blue-100 transition-colors cursor-pointer"
+            >
+              Filtered directory by: {activeSkillFilter} ×
+            </button>
           </div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white mt-1">
-            Skill Supply & Demand
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Click any skill card to filter matching student profiles below.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-5 text-xs font-semibold shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-blue-600 inline-block" />
-            <span className="text-slate-700 dark:text-slate-300">
-              Mentors (Supply)
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-emerald-500 inline-block" />
-            <span className="text-slate-700 dark:text-slate-300">
-              Learners (Demand)
-            </span>
-          </div>
-        </div>
+        )}
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+          Skill Supply & Demand
+        </h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Click any skill card to filter matching student profiles below.
+        </p>
       </div>
 
       {/* 3-Column Filter & Sort Controls */}
