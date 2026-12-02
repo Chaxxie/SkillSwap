@@ -395,14 +395,22 @@ export default function MySkillsPage() {
                 <TabsList className="inline-flex h-12 w-fit max-w-full items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                   <TabsTrigger
                     value="offered"
-                    className="h-full flex-none rounded-xl border-0 px-3.5 text-xs font-bold text-slate-700 transition-all hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-600 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-sm dark:text-slate-300 dark:hover:text-white"
+                    className={`h-full flex-none rounded-xl border-0 px-3.5 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                      activeTab === "offered"
+                        ? "!bg-blue-600 !text-white shadow-sm hover:!bg-blue-700"
+                        : "bg-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                    }`}
                   >
                     Can Teach ({offeredSkills.length})
                   </TabsTrigger>
 
                   <TabsTrigger
                     value="wanted"
-                    className="h-full flex-none rounded-xl border-0 px-3.5 text-xs font-bold text-slate-700 transition-all hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-emerald-600 data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-sm dark:text-slate-300 dark:hover:text-white"
+                    className={`h-full flex-none rounded-xl border-0 px-3.5 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                      activeTab === "wanted"
+                        ? "!bg-emerald-600 !text-white shadow-sm hover:!bg-emerald-700"
+                        : "bg-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                    }`}
                   >
                     Want to Learn ({wantedSkills.length})
                   </TabsTrigger>
@@ -429,11 +437,11 @@ export default function MySkillsPage() {
                 </p>
               )}
 
-              <details className="w-fit max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-800 dark:bg-slate-900">
-                <summary className="cursor-pointer font-semibold text-slate-700 dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-blue-600">
+              <details className="w-fit max-w-2xl text-sm">
+                <summary className="cursor-pointer font-semibold text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
                   About skill badges
                 </summary>
-                <ul className="mt-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+                <ul className="mt-2.5 space-y-1.5 pl-1 text-xs text-slate-600 dark:text-slate-400">
                   <li>
                     <span className="font-semibold text-slate-800 dark:text-slate-200">
                       Not Assessed:
@@ -444,8 +452,8 @@ export default function MySkillsPage() {
                     <span className="font-semibold text-slate-800 dark:text-slate-200">
                       Amateur:
                     </span>{" "}
-                    Basic multiple-choice assessment passed (demonstrates
-                    foundational familiarity, not formal certification).
+                    Basic multiple-choice assessment passed (demonstrates foundational
+                    familiarity, not formal certification).
                   </li>
                 </ul>
               </details>

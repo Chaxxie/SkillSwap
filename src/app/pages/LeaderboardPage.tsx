@@ -61,8 +61,6 @@ export default function LeaderboardPage() {
 
   return (
     <div className="min-h-screen knoxite-surface text-slate-900 dark:text-slate-100 font-sans flex flex-col relative overflow-x-hidden transition-colors duration-200">
-      {/* SUBTLE ARCHITECTURAL GRID */}
-
       {/* 1. FLOATING GLASS HEADER */}
       <div className="sticky top-4 z-30 px-4 sm:px-6">
         <header className="max-w-5xl mx-auto flex items-center justify-between px-4 sm:px-5 py-3.5 rounded-2xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-xs">
@@ -87,9 +85,9 @@ export default function LeaderboardPage() {
                 K
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
                   Leaderboard
-                </span>
+                </h1>
               </div>
             </div>
           </div>
@@ -98,15 +96,6 @@ export default function LeaderboardPage() {
 
       {/* 2. MAIN CONTENT */}
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 pt-8 pb-24 space-y-6 relative z-10">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-            Leaderboard
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            See top-rated mentors and the most active skill swappers on campus.
-          </p>
-        </div>
-
         <MetricPolicyNotice leaderboard />
         {error && (
           <p
@@ -208,14 +197,9 @@ export default function LeaderboardPage() {
                           </AvatarFallback>
                         </Avatar>
 
-                        <div className="min-w-0">
-                          <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base truncate">
-                            {mentor.name}
-                          </h3>
-                          <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md border border-blue-200/60 dark:border-blue-800/60 mt-0.5">
-                            Student Mentor
-                          </span>
-                        </div>
+                        <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base truncate">
+                          {mentor.name}
+                        </h3>
                       </div>
 
                       <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-1 w-full sm:w-auto border-t border-slate-200/60 dark:border-slate-800 sm:border-none pt-2.5 sm:pt-0 shrink-0">
@@ -286,14 +270,9 @@ export default function LeaderboardPage() {
                           </AvatarFallback>
                         </Avatar>
 
-                        <div className="min-w-0">
-                          <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base truncate">
-                            {swapper.name}
-                          </h3>
-                          <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
-                            Swap Participant
-                          </span>
-                        </div>
+                        <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base truncate">
+                          {swapper.name}
+                        </h3>
                       </div>
 
                       <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2 w-full sm:w-auto border-t border-slate-200/60 dark:border-slate-800 sm:border-none pt-2.5 sm:pt-0 shrink-0">
@@ -312,7 +291,7 @@ export default function LeaderboardPage() {
         </Tabs>
       </main>
 
-      {/* 3. PERSISTENT USER PERFORMANCE BAR */}
+      
       {myStats && (
         <div className="fixed bottom-4 left-0 right-0 px-4 sm:px-6 z-30 pointer-events-none">
           <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between bg-slate-900/95 dark:bg-slate-900 backdrop-blur p-4 sm:px-6 rounded-2xl text-white gap-4 shadow-xl border border-slate-800 pointer-events-auto">
@@ -328,11 +307,6 @@ export default function LeaderboardPage() {
                   {myStats.name}
                 </p>
               </div>
-            </div>
-            <div className="text-left sm:text-right shrink-0">
-              <span className="inline-block text-[11px] font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-lg">
-                Registered Student
-              </span>
             </div>
           </div>
         </div>

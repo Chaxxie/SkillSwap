@@ -37,6 +37,7 @@ export function MatchCard({
     peer.isReciprocal ??
     (Boolean(peer.matchingOfferedSkills?.length) &&
       Boolean(peer.matchingWantedSkills?.length));
+  const canRequestSwap = Boolean(isReciprocal && !peer.hasActiveSwap);
 
   const toggleExpanded = () => setExpanded((current) => !current);
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -54,7 +55,7 @@ export function MatchCard({
     <article
       role="button"
       tabIndex={0}
-      aria-label={`${peer.name} ${isReciprocal ? "reciprocal match" : "skill profile"}`}
+      aria-label={`${peer.name} ${isReciprocal ? "compatible student match" : "student profile"}`}
       aria-expanded={expanded}
       aria-controls={listId}
       onClick={toggleExpanded}
@@ -124,13 +125,13 @@ export function MatchCard({
               type="button"
               onClick={(event) => {
                 event.stopPropagation();
-                if (isReciprocal && !peer.hasActiveSwap) onRequest();
+                if (canRequestSwap) onRequest();
               }}
-              disabled={!isReciprocal || peer.hasActiveSwap}
-              className={`rounded-lg px-3 py-2 text-sm font-semibold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
-                isReciprocal && !peer.hasActiveSwap
-                  ? "bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600"
-                  : "cursor-not-allowed bg-slate-400"
+              disabled={!canRequestSwap}
+              className={`rounded-lg px-3 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                canRequestSwap
+                  ? "bg-blue-600 text-white shadow-xs hover:bg-blue-700"
+                  : "cursor-not-allowed bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
               }`}
             >
               {peer.hasActiveSwap
