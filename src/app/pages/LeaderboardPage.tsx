@@ -225,7 +225,7 @@ export default function LeaderboardPage() {
             </div>
           </TabsContent>
 
-          {/* TAB 2: MOST ACTIVE SWAPPERS */}
+
           <TabsContent value="swaps" className="mt-0">
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-6">
               <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
@@ -233,7 +233,7 @@ export default function LeaderboardPage() {
                   Most Active Swappers
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Ranked by how many different partners you have completed swaps
+                  Ranked by how many distinct students you have completed swaps
                   with, followed by completion rate.
                 </p>
               </div>
@@ -275,12 +275,31 @@ export default function LeaderboardPage() {
                         </h3>
                       </div>
 
-                      <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2 w-full sm:w-auto border-t border-slate-200/60 dark:border-slate-800 sm:border-none pt-2.5 sm:pt-0 shrink-0">
-                        <span className="inline-block text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-950/60 px-3 py-1 rounded-lg border border-emerald-200/60 dark:border-emerald-800/60">
-                          {swapper.totalSwaps == null
-                            ? "Awaiting historical validation"
-                            : `${swapper.totalSwaps} recorded completed swaps · ${swapper.uniqueCompletedPartners} distinct partners · ${(swapper.completionRate * 100).toFixed(1)}% completion`}
-                        </span>
+                      <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-1 w-full sm:w-auto border-t border-slate-200/60 dark:border-slate-800 sm:border-none pt-2.5 sm:pt-0 shrink-0">
+                        {swapper.totalSwaps == null ? (
+                          <span className="text-sm font-bold text-slate-500 dark:text-slate-400">
+                            Awaiting historical validation
+                          </span>
+                        ) : (
+                          <>
+                            <div className="flex items-baseline gap-1">
+                              <span className="text-xl font-black text-slate-900 dark:text-white">
+                                {swapper.totalSwaps}
+                              </span>
+                              <span className="text-xs font-bold text-slate-400 dark:text-slate-500">
+                                {swapper.totalSwaps === 1 ? "swap" : "swaps"}
+                              </span>
+                            </div>
+                            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+                              {swapper.uniqueCompletedPartners} distinct{" "}
+                              {swapper.uniqueCompletedPartners === 1
+                                ? "student"
+                                : "students"}{" "}
+                              · {(swapper.completionRate * 100).toFixed(1)}%
+                              completion
+                            </span>
+                          </>
+                        )}
                       </div>
                     </div>
                   ))
