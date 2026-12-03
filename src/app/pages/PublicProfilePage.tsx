@@ -1,8 +1,8 @@
 import { Button } from "@/app/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, GraduationCap, Star, Repeat, Users } from "lucide-react";
 import { LoadingContent } from "@/app/components/PageSkeleton";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { api } from "@/app/lib/api";
 import { currentAccountId } from "@/app/lib/theme";
 import {
@@ -35,82 +35,149 @@ export interface PublicProfile {
 }
 
 export function PortfolioContent({ profile }: { profile: PublicProfile }) {
+  const academicTags = [
+    "OLFU Santa Rosa",
+    [profile.program?.label, profile.yearLevel?.name]
+      .filter(Boolean)
+      .join(" · ") || "Program not listed",
+    profile.department?.name || "Department unavailable",
+  ];
+
   return (
     <div className="space-y-7">
       {!profile.department && profile.proposedDepartment && (
-        <p className="rounded-lg border border-amber-300 p-3 text-sm">
+        <p className="rounded-xl border border-amber-300/80 bg-amber-50/70 px-4 py-3 text-xs sm:text-sm text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
           Proposed college: {profile.proposedDepartment.name}. Campus
           confirmation is pending; this draft does not contribute to academic
           similarity in match scores.
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-4">
+
+      {/* Profile Header */}
+      <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-5">
         {profile.avatarUrl ? (
           <img
             src={profile.avatarUrl}
             referrerPolicy="no-referrer"
             alt=""
-            className="size-20 rounded-full object-cover"
+            className="size-20 rounded-2xl object-cover ring-1 ring-slate-200 dark:ring-slate-700 shrink-0"
           />
         ) : (
           <span
             aria-hidden="true"
-            className="flex size-20 items-center justify-center rounded-full bg-blue-100 text-3xl text-blue-800"
+            className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-blue-50 border border-blue-200/80 text-3xl font-black text-blue-700 dark:bg-blue-950/60 dark:border-blue-800/60 dark:text-blue-300"
           >
             {profile.name[0]}
           </span>
         )}
-        <div className="min-w-0 flex-1">
-          <h1 className="break-words text-2xl font-bold">{profile.name}</h1>
-          <p className="mt-2 whitespace-pre-wrap break-words">
-            {profile.bio || "No biography provided."}
+
+        <div className="min-w-0 flex-1 space-y-2.5">
+          <div>
+            <h1 className="break-words text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+              {profile.name}
+            </h1>
+            <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              {profile.bio || "No biography provided."}
+            </p>
+          </div>
+
+          {/* Academic Info Pills */}
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            {academicTags.map((tag, idx) => (
+              <span
+                key={idx}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-slate-50/90 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-300"
+              >
+                {idx === 0 && (
+                  <GraduationCap
+                    className="size-3.5 text-blue-600 dark:text-blue-400 shrink-0"
+                    aria-hidden="true"
+                  />
+                )}
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Reputation & Swap Metrics Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <Star className="size-3.5 text-amber-500" aria-hidden="true" />
+            <span>Rating</span>
+          </div>
+          <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+            {profile.metrics.averageRating === null ? (
+              <span className="font-medium text-slate-500 dark:text-slate-400">
+                No reviews yet
+              </span>
+            ) : (
+              <>
+                {profile.metrics.averageRating.toFixed(1)}
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  {" "}
+                  / 5 ({profile.metrics.ratingCount}{" "}
+                  {profile.metrics.ratingCount === 1 ? "review" : "reviews"})
+                </span>
+              </>
+            )}
           </p>
         </div>
-      </div>
 
-      <div className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
-        <p className="flex flex-wrap items-center gap-y-1">
-          <span>OLFU Santa Rosa</span>
-          <span aria-hidden="true" className="mx-2 text-slate-300 dark:text-slate-700">|</span>
-          <span>College</span>
-          <span aria-hidden="true" className="mx-2 text-slate-300 dark:text-slate-700">|</span>
-          <span>{profile.program?.label || "Program not provided"}</span>
-          <span aria-hidden="true" className="mx-2 text-slate-300 dark:text-slate-700">|</span>
-          <span>{profile.yearLevel?.name || "Year level not provided"}</span>
-          <span aria-hidden="true" className="mx-2 text-slate-300 dark:text-slate-700">|</span>
-          <span>
-            {profile.department
-              ? profile.department.name
-              : "Department unavailable"}
-          </span>
-        </p>
-
-        <div className="flex flex-wrap items-center gap-y-1">
-          {profile.metrics.uniqueRatingPartners !== undefined && (
-            <>
-              <span>
-                Feedback from {profile.metrics.uniqueRatingPartners} distinct
-                partners
+        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <Repeat
+              className="size-3.5 text-blue-600 dark:text-blue-400"
+              aria-hidden="true"
+            />
+            <span>Completed Swaps</span>
+          </div>
+          <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+            {profile.metrics.completedSwaps === null ? (
+              <span className="font-medium text-slate-500 dark:text-slate-400">
+                Pending validation
               </span>
-              <span aria-hidden="true" className="mx-2 text-slate-300 dark:text-slate-700">|</span>
-            </>
-          )}
-          <span>
-            {profile.metrics.averageRating === null
-              ? "No reviews yet"
-              : `${profile.metrics.averageRating.toFixed(1)}/5 from ${profile.metrics.ratingCount} validated review${profile.metrics.ratingCount === 1 ? "" : "s"}`}
-          </span>
-          <span aria-hidden="true" className="mx-2 text-slate-300 dark:text-slate-700">|</span>
-          <span>
-            {profile.metrics.completedSwaps === null
-              ? "Completed swap total awaiting historical validation"
-              : `${profile.metrics.completedSwaps} completed swaps`}
-          </span>
+            ) : (
+              <>
+                {profile.metrics.completedSwaps}{" "}
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  {profile.metrics.completedSwaps === 1 ? "swap" : "swaps"}
+                </span>
+              </>
+            )}
+          </p>
         </div>
+
+        {profile.metrics.uniqueRatingPartners !== undefined && (
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <Users
+                className="size-3.5 text-emerald-600 dark:text-emerald-400"
+                aria-hidden="true"
+              />
+              <span>Swap Partners</span>
+            </div>
+            <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+              {profile.metrics.uniqueRatingPartners}{" "}
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                distinct{" "}
+                {profile.metrics.uniqueRatingPartners === 1
+                  ? "student"
+                  : "students"}
+              </span>
+            </p>
+          </div>
+        )}
       </div>
 
+      {/* Skills Offered */}
       <section aria-labelledby="teaching-heading">
-        <h2 id="teaching-heading" className="mb-3 text-xl font-semibold">
+        <h2
+          id="teaching-heading"
+          className="mb-3 text-base font-bold text-slate-900 dark:text-white"
+        >
           Skills offered to teach ({profile.offeredSkills.length})
         </h2>
         {!profile.offeredSkills.length ? (
@@ -122,27 +189,29 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
             {profile.offeredSkills.map((skill) => (
               <li
                 key={skill.id}
-                className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+                className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 transition-colors space-y-2.5"
               >
-                <div className="flex items-center justify-between gap-2 border-b border-blue-200/70 bg-blue-50/90 px-4 py-2 text-blue-800 dark:border-blue-800/60 dark:bg-blue-950/60 dark:text-blue-200">
-                  <span className="text-[11px] font-extrabold uppercase tracking-widest">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center rounded-md border border-blue-200/80 bg-blue-50/90 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-blue-800 dark:border-blue-800/60 dark:bg-blue-950/60 dark:text-blue-200">
                     {skill.category}
                   </span>
                   <AssessmentBadge tier={skill.tier} />
                 </div>
-                <div className="px-4 py-3.5">
-                  <p className="break-words text-base font-bold capitalize text-slate-900 dark:text-white">
-                    {skill.name}
-                  </p>
-                </div>
+                <p className="break-words text-base font-bold capitalize text-slate-900 dark:text-white">
+                  {skill.name}
+                </p>
               </li>
             ))}
           </ul>
         )}
       </section>
 
+      {/* Skills Wanted */}
       <section aria-labelledby="learning-heading">
-        <h2 id="learning-heading" className="mb-3 text-xl font-semibold">
+        <h2
+          id="learning-heading"
+          className="mb-3 text-base font-bold text-slate-900 dark:text-white"
+        >
           Skills wanted to learn ({profile.wantedSkills.length})
         </h2>
         {!profile.wantedSkills.length ? (
@@ -154,18 +223,16 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
             {profile.wantedSkills.map((skill) => (
               <li
                 key={skill.id}
-                className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+                className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 transition-colors space-y-2.5"
               >
-                <div className="border-b border-emerald-200/70 bg-emerald-50/90 px-4 py-2 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-200">
-                  <span className="text-[11px] font-extrabold uppercase tracking-widest">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center rounded-md border border-emerald-200/80 bg-emerald-50/90 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-200">
                     {skill.category}
                   </span>
                 </div>
-                <div className="px-4 py-3.5">
-                  <p className="break-words text-base font-bold capitalize text-slate-900 dark:text-white">
-                    {skill.name}
-                  </p>
-                </div>
+                <p className="break-words text-base font-bold capitalize text-slate-900 dark:text-white">
+                  {skill.name}
+                </p>
               </li>
             ))}
           </ul>
@@ -177,8 +244,23 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
 
 export default function PublicProfilePage() {
   const { userId } = useParams();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [error, setError] = useState("");
+
+  const handleBack = () => {
+    const hasInAppHistory =
+      typeof window !== "undefined" &&
+      ((window.history.state && window.history.state.idx > 0) ||
+        (document.referrer &&
+          new URL(document.referrer).origin === window.location.origin));
+
+    if (hasInAppHistory) {
+      navigate(-1);
+    } else {
+      navigate("/knox-hub");
+    }
+  };
 
   useEffect(() => {
     let live = true;
@@ -197,27 +279,53 @@ export default function PublicProfilePage() {
   }, [userId]);
 
   return (
-    <main className="min-h-screen knoxite-surface p-4 text-slate-900 dark:text-slate-100">
-      <div className="mx-auto max-w-4xl space-y-5">
-        <Button
-          asChild
-          variant="outline"
-          size="sm"
-          className="rounded-lg border-blue-200 bg-blue-50/80 text-blue-700 hover:bg-blue-100 hover:text-blue-800 dark:border-blue-800/80 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 dark:hover:text-blue-200"
-        >
-          <Link to="/knox-hub">
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            Back to KnoxHub
-          </Link>
-        </Button>
+    <div className="min-h-screen knoxite-surface text-slate-900 dark:text-slate-100 font-sans flex flex-col relative overflow-x-hidden transition-colors duration-200">
+      {/* Consistent Floating Glass Header */}
+      <div className="sticky top-4 z-30 px-4 sm:px-6">
+        <header className="max-w-4xl mx-auto flex items-center justify-between px-4 sm:px-5 py-3.5 rounded-2xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-xs">
+          <div className="flex items-center gap-2.5">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleBack}
+              className="size-9 rounded-xl text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-700 transition-colors shrink-0"
+              title="Go Back"
+              aria-label="Go Back"
+            >
+              <ArrowLeft className="size-5" />
+            </Button>
 
-        <div className="rounded-2xl border bg-white p-5 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+            <div className="h-5 w-[1px] bg-slate-200 dark:bg-slate-800 mx-0.5 hidden sm:block" />
+
+            <Link
+              to="/dashboard"
+              aria-label="Knoxite dashboard"
+              className="flex items-center gap-2.5 rounded-lg"
+            >
+              <div className="size-9 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black text-lg shadow-md shadow-blue-600/25">
+                K
+              </div>
+              <span className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                Student Portfolio
+              </span>
+            </Link>
+          </div>
+        </header>
+      </div>
+
+      <main className="flex-1 mx-auto max-w-4xl w-full px-4 sm:px-6 pt-8 pb-20 space-y-5">
+        <div className="rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-8 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           {error ? (
-            <p role="alert">{error}</p>
+            <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+              {error}
+            </p>
           ) : profile ? (
             <PortfolioContent profile={profile} />
           ) : (
-            <LoadingContent layout="profile" label="Loading student portfolio..." />
+            <LoadingContent
+              layout="profile"
+              label="Loading student portfolio..."
+            />
           )}
         </div>
 
@@ -229,7 +337,7 @@ export default function PublicProfilePage() {
             Report a concern about this student
           </Link>
         )}
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

@@ -498,11 +498,10 @@ export default function DashboardPage() {
                   {activeRotations.length === 0 ? (
                     <div className="col-span-full p-10 text-center rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/70 dark:bg-slate-900/50 space-y-2">
                       <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                        No active bilateral swaps yet
+                        You don't have any active swaps yet
                       </p>
                       <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                        Connect with a compatible student below or explore the KnoxHub
-                        board to start your first knowledge exchange.
+                        Connect with a matched student or explore KnoxHub to find someone to learn with.
                       </p>
                     </div>
                   ) : (

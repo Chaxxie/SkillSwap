@@ -93,7 +93,6 @@ export default function LeaderboardPage() {
         </header>
       </div>
 
-     
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 pt-8 pb-24 space-y-6 relative z-10">
         {error && (
           <p
@@ -108,7 +107,7 @@ export default function LeaderboardPage() {
             role="status"
             className="rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 px-4 py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"
           >
-            Complete exchanges with at least 2 different partners to qualify for
+            Complete swaps with at least 2 different partners to qualify for
             the leaderboard. You can still browse matches and send swap requests
             in the meantime.
           </p>
@@ -138,7 +137,7 @@ export default function LeaderboardPage() {
               value="swaps"
               style={{
                 backgroundColor:
-                  activeTab === "swaps" ? "#059669" : "transparent",
+                  activeTab === "swaps" ? "#2563EB" : "transparent",
                 color: activeTab === "swaps" ? "#ffffff" : undefined,
               }}
               className={`rounded-xl font-bold text-xs sm:text-sm transition-all border-0 ring-0 outline-none shadow-none ${
@@ -223,7 +222,7 @@ export default function LeaderboardPage() {
             </div>
           </TabsContent>
 
-
+          {/* TAB 2: MOST ACTIVE */}
           <TabsContent value="swaps" className="mt-0">
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-6">
               <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
@@ -231,8 +230,7 @@ export default function LeaderboardPage() {
                   Most Active Swappers
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Ranked by how many distinct students you have completed swaps
-                  with, followed by completion rate.
+                  Ranked by distinct swap partners, followed by completion rate.
                 </p>
               </div>
 
@@ -245,7 +243,7 @@ export default function LeaderboardPage() {
                   swappers.map((swapper, index) => (
                     <div
                       key={swapper.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-500/50 transition-colors"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-500/50 transition-colors"
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
                         <div
@@ -263,7 +261,7 @@ export default function LeaderboardPage() {
                               `https://api.dicebear.com/7.x/avataaars/svg?seed=${swapper.name}`
                             }
                           />
-                          <AvatarFallback className="bg-emerald-600 text-white font-black rounded-xl text-xs">
+                          <AvatarFallback className="bg-blue-600 text-white font-black rounded-xl text-xs">
                             {swapper.name?.[0]}
                           </AvatarFallback>
                         </Avatar>
@@ -308,7 +306,6 @@ export default function LeaderboardPage() {
         </Tabs>
       </main>
 
-      
       {myStats && (
         <div className="fixed bottom-4 left-0 right-0 px-4 sm:px-6 z-30 pointer-events-none">
           <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between bg-slate-900/95 dark:bg-slate-900 backdrop-blur p-4 sm:px-6 rounded-2xl text-white gap-4 shadow-xl border border-slate-800 pointer-events-auto">
