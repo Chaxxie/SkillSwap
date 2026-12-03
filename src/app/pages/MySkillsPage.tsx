@@ -40,7 +40,7 @@ import { AssessmentPrompt } from "@/app/components/AssessmentPrompt";
 import { SkillPresetInput } from "@/app/components/SkillPresetInput";
 
 const secondaryButtonClass =
-  "border-blue-200 bg-blue-50/80 text-blue-700 hover:bg-blue-100 hover:text-blue-800 dark:border-blue-800/80 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 dark:hover:text-blue-200";
+  "border-blue-200/90 bg-blue-50/70 text-blue-700 hover:bg-blue-100/80 hover:text-blue-800 dark:border-blue-800/80 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 dark:hover:text-blue-200";
 
 export default function MySkillsPage() {
   const navigate = useNavigate();
@@ -196,8 +196,8 @@ export default function MySkillsPage() {
     message: string,
     defaultType: "offer" | "want",
   ) => (
-    <div className="col-span-full py-16 px-6 text-center rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/70 dark:bg-slate-900/50 space-y-3">
-      <p className="text-base font-black text-slate-900 dark:text-white">
+    <div className="col-span-full py-14 px-6 text-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/70 dark:bg-slate-900/50 space-y-2.5">
+      <p className="text-base font-bold text-slate-900 dark:text-white">
         {message}
       </p>
       <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
@@ -210,7 +210,7 @@ export default function MySkillsPage() {
         }}
         variant="outline"
         size="sm"
-        className={`mt-2 rounded-xl text-xs font-bold ${secondaryButtonClass}`}
+        className={`mt-2 rounded-lg text-xs font-semibold ${secondaryButtonClass}`}
       >
         Add Your First Skill
       </Button>
@@ -220,7 +220,7 @@ export default function MySkillsPage() {
   return (
     <div className="min-h-screen knoxite-surface text-slate-900 dark:text-slate-100 font-sans flex flex-col relative overflow-x-hidden transition-colors duration-200">
       <div className="sticky top-4 z-30 px-4 sm:px-6">
-        <header className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-5 py-3.5 rounded-2xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <header className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-5 py-3 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-2xs">
           <div className="flex items-center gap-2.5">
             <Button
               variant="ghost"
@@ -239,11 +239,11 @@ export default function MySkillsPage() {
               aria-label="Knoxite dashboard"
               className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-300"
             >
-              <div className="size-9 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black text-lg shadow-md shadow-blue-600/25">
+              <div className="size-9 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-lg">
                 K
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                <span className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                   My Skills
                 </span>
               </div>
@@ -251,9 +251,9 @@ export default function MySkillsPage() {
           </div>
 
           <Dialog open={isAddSkillOpen} onOpenChange={setIsAddSkillOpen}>
-            <DialogContent className="max-w-[95vw] sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl p-6 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+            <DialogContent className="max-w-[95vw] sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl p-6 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
               <DialogHeader className="space-y-1">
-                <DialogTitle className="text-xl font-black text-slate-900 dark:text-white">
+                <DialogTitle className="text-xl font-bold text-slate-900 dark:text-white">
                   Add New Skill
                 </DialogTitle>
                 <DialogDescription className="text-xs text-slate-500 dark:text-slate-400">
@@ -278,7 +278,7 @@ export default function MySkillsPage() {
                   >
                     <SelectTrigger
                       id="skill-direction"
-                      className="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 h-11 rounded-xl text-sm"
+                      className="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 h-10 rounded-lg text-sm"
                     >
                       <SelectValue />
                     </SelectTrigger>
@@ -311,7 +311,7 @@ export default function MySkillsPage() {
                   >
                     <SelectTrigger
                       id="skill-category"
-                      className="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 h-11 rounded-xl text-sm"
+                      className="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 h-10 rounded-lg text-sm"
                     >
                       <SelectValue />
                     </SelectTrigger>
@@ -352,7 +352,7 @@ export default function MySkillsPage() {
                     Boolean(duplicateConflictMessage)
                   }
                   type="submit"
-                  className="w-full bg-blue-600 hover:bg-blue-700 h-11 font-bold text-xs text-white rounded-xl shadow-md shadow-blue-600/20 mt-2"
+                  className="w-full bg-blue-600 hover:bg-blue-700 h-10 font-semibold text-xs text-white rounded-lg mt-2"
                 >
                   {saving ? "Saving..." : "Save Skill"}
                 </Button>
@@ -373,7 +373,7 @@ export default function MySkillsPage() {
         />
       )}
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-8 pb-20 space-y-6 relative z-10">
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-7 pb-20 space-y-5 relative z-10">
         {isLoading ? (
           <LoadingContent layout="cards" label="Loading your skills..." />
         ) : (
@@ -381,7 +381,7 @@ export default function MySkillsPage() {
             <h1
               ref={skillsTitleRef}
               tabIndex={-1}
-              className="text-3xl font-black text-slate-900 dark:text-white tracking-tight"
+              className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight"
             >
               Set up your skill profile
             </h1>
@@ -392,12 +392,12 @@ export default function MySkillsPage() {
               className="space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <TabsList className="inline-flex h-12 w-fit max-w-full items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                <TabsList className="inline-flex h-11 w-fit max-w-full items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
                   <TabsTrigger
                     value="offered"
-                    className={`h-full flex-none rounded-xl border-0 px-3.5 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                    className={`h-full flex-none rounded-lg border-0 px-3.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 ${
                       activeTab === "offered"
-                        ? "!bg-blue-600 !text-white shadow-sm hover:!bg-blue-700"
+                        ? "!bg-blue-600 !text-white hover:!bg-blue-700"
                         : "bg-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                     }`}
                   >
@@ -406,18 +406,19 @@ export default function MySkillsPage() {
 
                   <TabsTrigger
                     value="wanted"
-                    className={`h-full flex-none rounded-xl border-0 px-3.5 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                    className={`h-full flex-none rounded-lg border-0 px-3.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-emerald-600 ${
                       activeTab === "wanted"
-                        ? "!bg-emerald-600 !text-white shadow-sm hover:!bg-emerald-700"
+                        ? "!bg-emerald-600 !text-white hover:!bg-emerald-700"
                         : "bg-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                     }`}
                   >
                     Want to Learn ({wantedSkills.length})
                   </TabsTrigger>
                 </TabsList>
+
                 <Button
                   onClick={() => setIsAddSkillOpen(true)}
-                  className="h-11 shrink-0 rounded-xl bg-blue-600 px-7 sm:px-8 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-600/20 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/30 active:translate-y-0 active:scale-95"
+                  className="h-10 shrink-0 rounded-lg bg-blue-600 px-4 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-blue-700"
                 >
                   + Add Skill
                 </Button>
@@ -431,17 +432,17 @@ export default function MySkillsPage() {
               {notice && (
                 <p
                   role="status"
-                  className="rounded-xl border border-slate-200/90 bg-white p-4 text-sm font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                  className="rounded-xl border border-slate-200/90 bg-white px-4 py-3 text-sm font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
                 >
                   {notice}
                 </p>
               )}
 
               <details className="w-fit max-w-2xl text-sm">
-                <summary className="cursor-pointer font-semibold text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                <summary className="cursor-pointer font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
                   About skill badges
                 </summary>
-                <ul className="mt-2.5 space-y-1.5 pl-1 text-xs text-slate-600 dark:text-slate-400">
+                <ul className="mt-2 space-y-1 pl-1 text-xs text-slate-600 dark:text-slate-400">
                   <li>
                     <span className="font-semibold text-slate-800 dark:text-slate-200">
                       Not Assessed:
@@ -576,41 +577,41 @@ function SkillCard({
   const navigate = useNavigate();
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col justify-between">
-      <div>
-        <div
-          className={`px-5 py-2.5 flex items-center justify-between gap-2 border-b ${
-            isBlue
-              ? "bg-blue-50/90 text-blue-800 border-blue-200/70 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800/60"
-              : "bg-emerald-50/90 text-emerald-800 border-emerald-200/70 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800/60"
-          }`}
-        >
-          <span className="text-[11px] font-extrabold uppercase tracking-widest">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 transition-colors flex flex-col justify-between gap-4">
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span
+            className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+              isBlue
+                ? "border-blue-200/80 bg-blue-50/90 text-blue-800 dark:border-blue-800/60 dark:bg-blue-950/60 dark:text-blue-200"
+                : "border-emerald-200/80 bg-emerald-50/90 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-200"
+            }`}
+          >
             {skill.category}
           </span>
-          {isBlue && <AssessmentBadge tier={skill.tier} />}
+
+          <div className="flex items-center gap-1">
+            {isBlue && <AssessmentBadge tier={skill.tier} />}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onDelete}
+              className="size-8 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors rounded-lg shrink-0"
+              title="Remove Skill"
+              aria-label={`Remove ${skill.name}`}
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          </div>
         </div>
 
-        <div className="px-5 py-4 flex items-center justify-between gap-3">
-          <h3 className="text-lg font-black text-slate-900 dark:text-white capitalize break-words">
-            {skill.name}
-          </h3>
-
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onDelete}
-            className="text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors rounded-xl shrink-0"
-            title="Remove Skill"
-            aria-label={`Remove ${skill.name}`}
-          >
-            <Trash2 className="size-4" />
-          </Button>
-        </div>
+        <h3 className="text-base font-bold text-slate-900 dark:text-white capitalize break-words">
+          {skill.name}
+        </h3>
       </div>
 
       {isBlue && (
-        <div className="px-5 pb-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
           {skill.tier === "NOT_ASSESSED" &&
           (skill.activeBasicAttemptId || skill.basicAvailable) ? (
             <Button
