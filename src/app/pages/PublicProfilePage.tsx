@@ -227,10 +227,10 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
             {profile.wantedSkills.map((skill) => (
               <li
                 key={skill.id}
-                className="rounded-2xl border border-[#BDE0FE] bg-[#D1E8FC]/55 p-4 hover:bg-[#D1E8FC]/80 dark:border-blue-800/60 dark:bg-blue-950/35 dark:hover:bg-blue-950/55 transition-colors space-y-2.5"
+                className="rounded-2xl border border-[#B7D29A] bg-[#CFE8B6]/55 p-4 hover:bg-[#CFE8B6]/80 dark:border-emerald-800/60 dark:bg-emerald-950/35 dark:hover:bg-emerald-950/55 transition-colors space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center rounded-md border border-emerald-200/90 bg-white/90 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:border-emerald-800/60 dark:bg-slate-900/80 dark:text-emerald-200">
+                  <span className="inline-flex items-center rounded-md border border-[#B7D29A] bg-white/90 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:border-emerald-800/60 dark:bg-slate-900/80 dark:text-emerald-200">
                     {skill.category}
                   </span>
                 </div>
