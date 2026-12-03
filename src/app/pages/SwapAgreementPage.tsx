@@ -329,9 +329,6 @@ export default function SwapAgreementPage() {
                 <span className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
                   Review Agreement
                 </span>
-                <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                  Step {step} of 3
-                </span>
               </div>
             </div>
           </div>
@@ -418,6 +415,7 @@ export default function SwapAgreementPage() {
                       participants.me.avatarUrl ||
                       `https://api.dicebear.com/7.x/avataaars/svg?seed=${participants.me.name}`
                     }
+                    className="object-cover"
                   />
                   <AvatarFallback className="bg-slate-900 dark:bg-slate-700 text-white font-bold rounded-xl text-xs">
                     {participants.me.name?.[0] || "Y"}
@@ -449,6 +447,7 @@ export default function SwapAgreementPage() {
                       participants.partner.avatarUrl ||
                       `https://api.dicebear.com/7.x/avataaars/svg?seed=${participants.partner.name}`
                     }
+                    className="object-cover"
                   />
                   <AvatarFallback className="bg-blue-600 text-white font-bold rounded-xl text-xs">
                     {participants.partner.name?.[0] || "P"}
@@ -594,23 +593,22 @@ export default function SwapAgreementPage() {
                 Your Swap Commitment
               </CardTitle>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Honor-code commitment to uphold mutual accountability and
-                fairness.
+                Quick student promise to keep swaps fair and on track.
               </p>
             </CardHeader>
             <CardContent className="pt-6 space-y-4">
               <div className="text-xs text-slate-700 dark:text-slate-300 space-y-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 max-h-48 overflow-y-auto leading-relaxed">
                 <p>
-                  <strong>1. Reliability:</strong> I will arrive at scheduled
-                  sessions promptly and prepared for my student partner.
+                  <strong>1. Reliability:</strong> I&apos;ll show up on time and
+                  come ready for our sessions.
                 </p>
                 <p>
-                  <strong>2. Reciprocity:</strong> I will provide authentic,
-                  high-quality instruction in exchange for learning.
+                  <strong>2. Reciprocity:</strong> I&apos;ll share genuine,
+                  helpful guidance just like I hope to receive.
                 </p>
                 <p>
-                  <strong>3. Respect:</strong> I will foster a constructive,
-                  safe, and professional academic environment.
+                  <strong>3. Respect:</strong> I&apos;ll keep things friendly,
+                  safe, and encouraging for both of us.
                 </p>
               </div>
 
@@ -627,8 +625,7 @@ export default function SwapAgreementPage() {
                   htmlFor="terms"
                   className="text-xs text-slate-700 dark:text-slate-300 leading-snug cursor-pointer select-none font-medium"
                 >
-                  I commit to this bilateral skill exchange and agree to uphold
-                  all community accountability guidelines.
+                  I agree to these swap guidelines and commit to doing my part.
                 </Label>
               </div>
             </CardContent>
