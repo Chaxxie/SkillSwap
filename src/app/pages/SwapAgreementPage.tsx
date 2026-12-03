@@ -266,23 +266,54 @@ export default function SwapAgreementPage() {
 
   if (!swap || !canEdit) {
     return (
-      <main className="knoxite-surface min-h-screen p-4 text-slate-900 dark:text-slate-100 sm:p-6">
+      <div className="knoxite-surface min-h-screen pb-12 text-slate-900 dark:text-slate-100 font-sans transition-colors duration-200">
         {confirmationDialog}
-        <div className="mx-auto max-w-[800px] space-y-5 py-3">
-          <Button
-            variant="outline"
-            size="sm"
-            className={`rounded-lg ${secondaryButtonClass}`}
-            onClick={handleReturnFromReadOnly}
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            {returnLabel}
-          </Button>
+        <div className="sticky top-4 z-30 px-4 sm:px-6">
+          <header className="mx-auto flex max-w-[800px] items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white/85 px-4 py-3.5 shadow-xs backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85 sm:px-5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleReturnFromReadOnly}
+                title={returnLabel}
+                aria-label={returnLabel}
+                className="size-9 shrink-0 rounded-xl text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-slate-800"
+              >
+                <ArrowLeft className="size-5" />
+              </Button>
+
+              <div className="mx-0.5 h-5 w-[1px] bg-slate-200 dark:bg-slate-800" />
+
+              <div
+                onClick={() => navigate("/dashboard")}
+                className="flex min-w-0 cursor-pointer items-center gap-2.5"
+              >
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-lg font-black text-white shadow-md shadow-blue-600/25">
+                  K
+                </div>
+                <h1 className="truncate text-lg font-black tracking-tight text-slate-900 dark:text-white sm:text-xl">
+                  Skill Swap Agreement
+                </h1>
+              </div>
+            </div>
+
+            <Button
+              variant="outline"
+              size="sm"
+              className={`h-9 shrink-0 rounded-xl px-3.5 text-xs font-bold ${secondaryButtonClass}`}
+              onClick={handleReturnFromReadOnly}
+            >
+              {returnLabel}
+            </Button>
+          </header>
+        </div>
+
+        <main className="mx-auto max-w-[800px] space-y-5 px-4 pt-8 sm:px-6">
           <Card className="overflow-hidden rounded-3xl border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <CardHeader className="border-b border-slate-200 dark:border-slate-700">
-              <h1 className="text-2xl font-bold">Skill Swap Agreement</h1>
+              <h2 className="text-xl font-bold">Saved Terms & Approvals</h2>
               <p className="text-sm text-slate-600 dark:text-slate-300">
-                Saved terms and participant approvals
+                Recorded exchange details and participant signatures
               </p>
             </CardHeader>
             <CardContent className="space-y-6 pt-6">
@@ -379,8 +410,8 @@ export default function SwapAgreementPage() {
               </Button>
             </CardContent>
           </Card>
-        </div>
-      </main>
+        </main>
+      </div>
     );
   }
 
@@ -661,8 +692,8 @@ export default function SwapAgreementPage() {
               {swap.duration != null && (
                 <p className="text-sm text-slate-600 dark:text-slate-300">
                   These pending terms previously used fixed hours. Approving
-                  this session plan replaces that requirement and clears earlier
-                  approvals.
+                  this session plan replaces that requirement with individually
+                  scheduled times and clears earlier approvals.
                 </p>
               )}
             </CardContent>

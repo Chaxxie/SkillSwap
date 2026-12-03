@@ -65,7 +65,7 @@ export default function SwapDetailsPage() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            completedAt: new Date().toISOString(),
+            completedAt: new Date(Date.now() - 10_000).toISOString(),
             sessionNumber:
               (swap.requesterId === currentUser.id
                 ? swap.requesterSessions
@@ -165,40 +165,57 @@ export default function SwapDetailsPage() {
                 : "Confirm each session after participating. Your partner records their own confirmations separately.";
 
   return (
-    <div className="knoxite-surface min-h-screen pb-8 text-slate-900 dark:text-slate-100">
-      <header className="mx-auto flex w-full max-w-[800px] flex-wrap items-center justify-between gap-3 px-4 pt-6 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => navigate("/dashboard")}
-            aria-label="Back to Dashboard"
-          >
-            <ArrowLeft className="size-4" />
-          </Button>
-          <div>
-            <h1 className="text-2xl font-bold">Swap Tracking</h1>
-          </div>
-        </div>
-        {active && (
-          <Button
-            variant="outline"
-            className={secondaryButtonClass}
-            onClick={() =>
-              navigate(`/chat?partnerId=${swap.partner.id}&swapId=${swap.id}`)
-            }
-          >
-            <MessageSquare className="mr-2 size-4" />
-            Message
-          </Button>
-        )}
-      </header>
+    <div className="knoxite-surface min-h-screen pb-12 text-slate-900 dark:text-slate-100 font-sans transition-colors duration-200">
+      <div className="sticky top-4 z-30 px-4 sm:px-6">
+        <header className="mx-auto flex w-full max-w-[800px] items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white/85 px-4 py-3.5 shadow-xs backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate("/dashboard")}
+              aria-label="Back to Dashboard"
+              title="Back to Dashboard"
+              className="size-9 shrink-0 rounded-xl text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-slate-800"
+            >
+              <ArrowLeft className="size-5" />
+            </Button>
 
-      <main className="mx-auto w-full max-w-[800px] space-y-5 px-4 pt-6 sm:px-6">
+            <div className="mx-0.5 h-5 w-[1px] bg-slate-200 dark:bg-slate-800" />
+
+            <div
+              onClick={() => navigate("/dashboard")}
+              className="flex min-w-0 cursor-pointer items-center gap-2.5"
+            >
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-lg font-black text-white shadow-md shadow-blue-600/25">
+                K
+              </div>
+              <h1 className="truncate text-lg font-black tracking-tight text-slate-900 dark:text-white sm:text-xl">
+                Swap Tracking
+              </h1>
+            </div>
+          </div>
+
+          {active && (
+            <Button
+              variant="outline"
+              size="sm"
+              className={`h-9 shrink-0 rounded-xl px-3.5 text-xs font-bold ${secondaryButtonClass}`}
+              onClick={() =>
+                navigate(`/chat?partnerId=${swap.partner.id}&swapId=${swap.id}`)
+              }
+            >
+              <MessageSquare className="mr-1.5 size-4" />
+              Message
+            </Button>
+          )}
+        </header>
+      </div>
+
+      <main className="mx-auto w-full max-w-[800px] space-y-5 px-4 pt-8 sm:px-6">
         {(error || syncError) && (
           <p
             role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
+            className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
           >
             {error || syncError}
           </p>
@@ -514,15 +531,19 @@ function SwapDetailsSkeleton() {
       aria-label="Loading exchange..."
       className="knoxite-surface min-h-screen pb-8 animate-pulse"
     >
-      <div className="mx-auto flex w-full max-w-[800px] items-center justify-between gap-3 px-4 pt-6 sm:px-6">
-        <div className="flex items-center gap-3">
-          <div className="size-10 rounded-md bg-white/80 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800" />
-          <div className="h-7 w-36 rounded-lg bg-slate-200/80 dark:bg-slate-800" />
+      <div className="px-4 pt-4 sm:px-6">
+        <div className="mx-auto flex w-full max-w-[800px] items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white/85 px-4 py-3.5 dark:border-slate-800 dark:bg-slate-900/85 sm:px-5">
+          <div className="flex items-center gap-2.5">
+            <div className="size-9 rounded-xl bg-slate-200/80 dark:bg-slate-800" />
+            <div className="h-5 w-[1px] bg-slate-200 dark:bg-slate-800" />
+            <div className="size-9 rounded-xl bg-blue-600/30" />
+            <div className="h-6 w-36 rounded-lg bg-slate-200/80 dark:bg-slate-800" />
+          </div>
+          <div className="h-9 w-24 rounded-xl bg-slate-200/80 dark:bg-slate-800" />
         </div>
-        <div className="h-10 w-24 rounded-md bg-white/80 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800" />
       </div>
 
-      <div className="mx-auto w-full max-w-[800px] space-y-5 px-4 pt-6 sm:px-6">
+      <div className="mx-auto w-full max-w-[800px] space-y-5 px-4 pt-8 sm:px-6">
         <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-700 dark:bg-slate-900 space-y-4">
           <div className="space-y-2">
             <div className="h-3 w-28 rounded bg-slate-200/70 dark:bg-slate-800" />
