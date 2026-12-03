@@ -4,7 +4,7 @@ import { authenticatedFetch } from "@/app/lib/api";
 import { api } from "@/app/lib/api";
 import { PortfolioContent } from "@/app/pages/PublicProfilePage";
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
