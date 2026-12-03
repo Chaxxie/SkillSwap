@@ -19,8 +19,16 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@/app/components/ui/avatar";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/app/components/ui/dialog";
 import { Checkbox } from "@/app/components/ui/checkbox";
-import { ArrowLeft, Check, Minus, Plus, Repeat } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle2, Minus, Plus, Repeat } from "lucide-react";
 
 const primaryButtonClass =
   "bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-600 dark:text-white dark:hover:bg-blue-500";
@@ -42,6 +50,15 @@ export default function SwapAgreementPage() {
   const [debugError, setDebugError] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [signedPopup, setSignedPopup] = useState<{
+    open: boolean;
+    confirmed: boolean;
+    message: string;
+  }>({
+    open: false,
+    confirmed: false,
+    message: "",
+  });
   const [agreement, setAgreement] = useState({
     skillA: "",
     skillB: "",
@@ -162,7 +179,15 @@ export default function SwapAgreementPage() {
         }),
       });
       setNotice(result.message);
-      await refresh();
+      const updated = await refresh();
+      const isConfirmed = updated?.status === "CONFIRMED";
+      setSignedPopup({
+        open: true,
+        confirmed: isConfirmed,
+        message: isConfirmed
+          ? "Both you and your partner have signed the swap agreement. You can now schedule your sessions."
+          : "Waiting for the other user to sign the agreement.",
+      });
     } catch (e) {
       setDebugError(
         e instanceof Error
@@ -178,9 +203,68 @@ export default function SwapAgreementPage() {
   if (isLoading)
     return <PageSkeleton layout="form" label="Loading swap agreement..." />;
 
+  const confirmationDialog = (
+    <Dialog
+      open={signedPopup.open}
+      onOpenChange={(open) =>
+        setSignedPopup((prev) => ({ ...prev, open }))
+      }
+    >
+      <DialogContent className="max-w-[90vw] sm:max-w-md rounded-3xl border-slate-200 bg-white p-6 text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
+        <DialogHeader className="items-center text-center space-y-2">
+          <div className="size-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 className="size-6" />
+          </div>
+          <DialogTitle className="text-lg font-black text-slate-900 dark:text-white">
+            {signedPopup.confirmed
+              ? "Agreements Signed!"
+              : "Approval Sent"}
+          </DialogTitle>
+          <DialogDescription className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            {signedPopup.message}
+          </DialogDescription>
+        </DialogHeader>
+
+        <DialogFooter className="flex-col sm:flex-row gap-2.5 pt-2">
+          <Button
+            variant="outline"
+            onClick={() => {
+              setSignedPopup((prev) => ({ ...prev, open: false }));
+              navigate("/dashboard");
+            }}
+            className="flex-1 h-11 rounded-xl border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Back to Dashboard
+          </Button>
+          {signedPopup.confirmed && swap ? (
+            <Button
+              onClick={() => {
+                setSignedPopup((prev) => ({ ...prev, open: false }));
+                navigate(`/calendar?swapId=${swap.id}`);
+              }}
+              className={`flex-1 h-11 rounded-xl ${primaryButtonClass} text-xs font-bold shadow-sm shadow-blue-600/20`}
+            >
+              Schedule Sessions
+            </Button>
+          ) : (
+            <Button
+              onClick={() =>
+                setSignedPopup((prev) => ({ ...prev, open: false }))
+              }
+              className={`flex-1 h-11 rounded-xl ${primaryButtonClass} text-xs font-bold shadow-sm shadow-blue-600/20`}
+            >
+              Done
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+
   if (!swap || !canEdit) {
     return (
       <main className="knoxite-surface min-h-screen p-4 text-slate-900 dark:text-slate-100 sm:p-6">
+        {confirmationDialog}
         <div className="mx-auto max-w-[800px] space-y-5 py-3">
           <Button
             variant="outline"
@@ -303,6 +387,7 @@ export default function SwapAgreementPage() {
 
   return (
     <div className="min-h-screen knoxite-surface text-slate-900 dark:text-slate-100 font-sans pb-20 flex flex-col relative overflow-x-hidden transition-colors duration-200">
+      {confirmationDialog}
       <div className="sticky top-4 z-30 px-4 sm:px-6">
         <header className="max-w-xl mx-auto flex items-center justify-between px-4 sm:px-5 py-3.5 rounded-2xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-xs">
           <div className="flex items-center gap-2.5">
@@ -593,22 +678,22 @@ export default function SwapAgreementPage() {
                 Your Swap Commitment
               </CardTitle>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Quick student promise to keep swaps fair and on track.
+                Mutual commitment to fairness, preparation, and accountability in every exchange.
               </p>
             </CardHeader>
             <CardContent className="pt-6 space-y-4">
               <div className="text-xs text-slate-700 dark:text-slate-300 space-y-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 max-h-48 overflow-y-auto leading-relaxed">
                 <p>
-                  <strong>1. Reliability:</strong> I&apos;ll show up on time and
-                  come ready for our sessions.
+                  <strong>1. Reliability:</strong> I will arrive at scheduled
+                  sessions promptly and fully prepared for my student partner.
                 </p>
                 <p>
-                  <strong>2. Reciprocity:</strong> I&apos;ll share genuine,
-                  helpful guidance just like I hope to receive.
+                  <strong>2. Reciprocity:</strong> I will provide authentic,
+                  high-quality instruction in exchange for the knowledge I will receive.
                 </p>
                 <p>
-                  <strong>3. Respect:</strong> I&apos;ll keep things friendly,
-                  safe, and encouraging for both of us.
+                  <strong>3. Respect:</strong> I will uphold a constructive,
+                  safe, and respectful academic environment.
                 </p>
               </div>
 
@@ -625,7 +710,7 @@ export default function SwapAgreementPage() {
                   htmlFor="terms"
                   className="text-xs text-slate-700 dark:text-slate-300 leading-snug cursor-pointer select-none font-medium"
                 >
-                  I agree to these swap guidelines and commit to doing my part.
+                  I commit to this skill exchange and agree to follow all community accountability guidelines.
                 </Label>
               </div>
             </CardContent>
@@ -650,7 +735,7 @@ export default function SwapAgreementPage() {
             {isSubmitting
               ? "Saving approval..."
               : step === 3
-                ? "Sign Bilateral Agreement"
+                ? "Sign Agreement"
                 : "Continue"}
           </Button>
         </div>
