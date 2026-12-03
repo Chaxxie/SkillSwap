@@ -65,7 +65,7 @@ export default function SwapDetailsPage() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            completedAt: new Date(Date.now() - 10_000).toISOString(),
+            completedAt: new Date(Date.now() - 120_000).toISOString(),
             sessionNumber:
               (swap.requesterId === currentUser.id
                 ? swap.requesterSessions
