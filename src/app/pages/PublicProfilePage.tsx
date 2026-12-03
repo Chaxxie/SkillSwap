@@ -122,9 +122,9 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
             {profile.offeredSkills.map((skill) => (
               <li
                 key={skill.id}
-                className="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/40"
+                className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900"
               >
-                <div className="flex items-center justify-between gap-2 bg-blue-600 px-4 py-2 text-white">
+                <div className="flex items-center justify-between gap-2 border-b border-blue-200/70 bg-blue-50/90 px-4 py-2 text-blue-800 dark:border-blue-800/60 dark:bg-blue-950/60 dark:text-blue-200">
                   <span className="text-[11px] font-extrabold uppercase tracking-widest">
                     {skill.category}
                   </span>
@@ -154,9 +154,9 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
             {profile.wantedSkills.map((skill) => (
               <li
                 key={skill.id}
-                className="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/40"
+                className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900"
               >
-                <div className="bg-emerald-600 px-4 py-2 text-white">
+                <div className="border-b border-emerald-200/70 bg-emerald-50/90 px-4 py-2 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-200">
                   <span className="text-[11px] font-extrabold uppercase tracking-widest">
                     {skill.category}
                   </span>
