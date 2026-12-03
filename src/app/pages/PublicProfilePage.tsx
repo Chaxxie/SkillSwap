@@ -35,13 +35,10 @@ export interface PublicProfile {
 }
 
 export function PortfolioContent({ profile }: { profile: PublicProfile }) {
-  const academicTags = [
-    "OLFU Santa Rosa",
-    [profile.program?.label, profile.yearLevel?.name]
-      .filter(Boolean)
-      .join(" · ") || "Program not listed",
-    profile.department?.name || "Department unavailable",
-  ];
+  const academicParts = [
+    profile.program?.label,
+    profile.yearLevel?.name,
+  ].filter(Boolean);
 
   return (
     <div className="space-y-7">
@@ -65,7 +62,7 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
         ) : (
           <span
             aria-hidden="true"
-            className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-blue-50 border border-blue-200/80 text-3xl font-black text-blue-700 dark:bg-blue-950/60 dark:border-blue-800/60 dark:text-blue-300"
+            className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-[#D1E8FC]/60 border border-[#BDE0FE] text-3xl font-black text-blue-700 dark:bg-blue-950/60 dark:border-blue-800/60 dark:text-blue-300"
           >
             {profile.name[0]}
           </span>
@@ -81,36 +78,44 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
             </p>
           </div>
 
-          {/* Academic Info Pills */}
-          <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            {academicTags.map((tag, idx) => (
-              <span
-                key={idx}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-slate-50/90 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-300"
-              >
-                {idx === 0 && (
-                  <GraduationCap
-                    className="size-3.5 text-blue-600 dark:text-blue-400 shrink-0"
-                    aria-hidden="true"
-                  />
-                )}
-                {tag}
-              </span>
-            ))}
-          </div>
+          {/* Non-Static Academic Info Pills (Program & Year Level only) */}
+          {academicParts.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              {academicParts.map((item, idx) => (
+                <span
+                  key={idx}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-slate-50/90 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-300"
+                >
+                  {idx === 0 && (
+                    <GraduationCap
+                      className="size-3.5 text-blue-600 dark:text-blue-400 shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                  {item}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Reputation & Swap Metrics Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      {/* Unified Pipe-Divided Stats Card */}
+      <div
+        className={`grid grid-cols-1 ${
+          profile.metrics.uniqueRatingPartners !== undefined
+            ? "sm:grid-cols-3"
+            : "sm:grid-cols-2"
+        } divide-y sm:divide-y-0 sm:divide-x divide-slate-200/90 dark:divide-slate-800 rounded-2xl border border-slate-200/90 bg-slate-50/75 dark:border-slate-800 dark:bg-slate-800/40`}
+      >
+        <div className="px-4 py-3.5 text-center sm:text-left">
+          <div className="flex items-center justify-center sm:justify-start gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             <Star className="size-3.5 text-amber-500" aria-hidden="true" />
             <span>Rating</span>
           </div>
-          <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+          <p className="mt-1 text-base font-black text-slate-900 dark:text-white">
             {profile.metrics.averageRating === null ? (
-              <span className="font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
                 No reviews yet
               </span>
             ) : (
@@ -126,24 +131,24 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="px-4 py-3.5 text-center sm:text-left">
+          <div className="flex items-center justify-center sm:justify-start gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             <Repeat
               className="size-3.5 text-blue-600 dark:text-blue-400"
               aria-hidden="true"
             />
-            <span>Completed Swaps</span>
+            <span>Swaps</span>
           </div>
-          <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+          <p className="mt-1 text-base font-black text-slate-900 dark:text-white">
             {profile.metrics.completedSwaps === null ? (
-              <span className="font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
                 Pending validation
               </span>
             ) : (
               <>
                 {profile.metrics.completedSwaps}{" "}
                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  {profile.metrics.completedSwaps === 1 ? "swap" : "swaps"}
+                  completed
                 </span>
               </>
             )}
@@ -151,18 +156,17 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
         </div>
 
         {profile.metrics.uniqueRatingPartners !== undefined && (
-          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div className="px-4 py-3.5 text-center sm:text-left">
+            <div className="flex items-center justify-center sm:justify-start gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               <Users
                 className="size-3.5 text-emerald-600 dark:text-emerald-400"
                 aria-hidden="true"
               />
-              <span>Swap Partners</span>
+              <span>Partners</span>
             </div>
-            <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+            <p className="mt-1 text-base font-black text-slate-900 dark:text-white">
               {profile.metrics.uniqueRatingPartners}{" "}
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                distinct{" "}
                 {profile.metrics.uniqueRatingPartners === 1
                   ? "student"
                   : "students"}
@@ -189,10 +193,10 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
             {profile.offeredSkills.map((skill) => (
               <li
                 key={skill.id}
-                className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 transition-colors space-y-2.5"
+                className="rounded-2xl border border-[#BDE0FE] bg-[#D1E8FC]/55 p-4 hover:bg-[#D1E8FC]/80 dark:border-blue-800/60 dark:bg-blue-950/35 dark:hover:bg-blue-950/55 transition-colors space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center rounded-md border border-blue-200/80 bg-blue-50/90 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-blue-800 dark:border-blue-800/60 dark:bg-blue-950/60 dark:text-blue-200">
+                  <span className="inline-flex items-center rounded-md border border-[#BDE0FE] bg-white/90 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-blue-800 dark:border-blue-800/60 dark:bg-slate-900/80 dark:text-blue-200">
                     {skill.category}
                   </span>
                   <AssessmentBadge tier={skill.tier} />
@@ -223,10 +227,10 @@ export function PortfolioContent({ profile }: { profile: PublicProfile }) {
             {profile.wantedSkills.map((skill) => (
               <li
                 key={skill.id}
-                className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 transition-colors space-y-2.5"
+                className="rounded-2xl border border-[#BDE0FE] bg-[#D1E8FC]/55 p-4 hover:bg-[#D1E8FC]/80 dark:border-blue-800/60 dark:bg-blue-950/35 dark:hover:bg-blue-950/55 transition-colors space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center rounded-md border border-emerald-200/80 bg-emerald-50/90 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-200">
+                  <span className="inline-flex items-center rounded-md border border-emerald-200/90 bg-white/90 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:border-emerald-800/60 dark:bg-slate-900/80 dark:text-emerald-200">
                     {skill.category}
                   </span>
                 </div>
