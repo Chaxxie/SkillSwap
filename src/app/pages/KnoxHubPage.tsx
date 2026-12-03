@@ -18,7 +18,7 @@ import {
 } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
-import { ArrowLeft, Repeat, BarChart3 } from "lucide-react";
+import { ArrowLeft, Repeat } from "lucide-react";
 import { API_BASE_URL } from "@/config";
 
 interface RawSkillTrend {
@@ -86,7 +86,6 @@ export default function KnoxHubPage() {
   const [activeSkillFilter, setActiveSkillFilter] = useState<string | null>(
     null,
   );
-  const [showAnalytics, setShowAnalytics] = useState(true);
 
   // Modal State
   const [selectedMatch, setSelectedMatch] = useState<any | null>(null);
@@ -144,23 +143,41 @@ export default function KnoxHubPage() {
     [matches],
   );
 
-  // Filter hub cards by view mode, search query, or clicked analytics bar
-  const filteredMatches = useMemo(() => {
-    return matches.filter((peer) => {
-      if (viewMode === "matches" && !peer.isReciprocal) return false;
+  const hasActiveDiscoveryFilter = Boolean(
+    activeSkillFilter || searchQuery.trim() || viewMode === "matches",
+  );
 
-      const q = (activeSkillFilter || searchQuery).toLowerCase().trim();
+  // Filter hub cards by view mode, search query, or clicked Supply & Demand skill
+  const filteredMatches = useMemo(() => {
+    const q = (activeSkillFilter || searchQuery).toLowerCase().trim();
+
+    return matches.filter((peer) => {
+      if (viewMode === "matches") {
+        if (!peer.isReciprocal) return false;
+        if (!q) return true;
+
+        // Only match against skills that are mutually compatible between you and this student
+        const mutualOfferedMatch = (peer.matchingOfferedSkills ?? []).some(
+          (s: any) => s.name?.toLowerCase().includes(q),
+        );
+        const mutualWantedMatch = (peer.matchingWantedSkills ?? []).some(
+          (s: any) => s.name?.toLowerCase().includes(q),
+        );
+
+        return mutualOfferedMatch || mutualWantedMatch;
+      }
+
+      // "All Active Skills" mode: match across any offered or wanted skill
       if (!q) return true;
 
-      const nameMatch = peer.name?.toLowerCase().includes(q);
-      const offeredMatch = peer.offeredSkills?.some((s: any) =>
-        s.name.toLowerCase().includes(q),
+      const offeredMatch = (peer.offeredSkills ?? []).some((s: any) =>
+        s.name?.toLowerCase().includes(q),
       );
-      const wantedMatch = peer.wantedSkills?.some((s: any) =>
-        s.name.toLowerCase().includes(q),
+      const wantedMatch = (peer.wantedSkills ?? []).some((s: any) =>
+        s.name?.toLowerCase().includes(q),
       );
 
-      return nameMatch || offeredMatch || wantedMatch;
+      return offeredMatch || wantedMatch;
     });
   }, [matches, viewMode, searchQuery, activeSkillFilter]);
 
@@ -257,7 +274,7 @@ export default function KnoxHubPage() {
       {/* 2. MAIN HUB CONTENT */}
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-8 pb-20 space-y-8 relative z-10 rounded-3xl bg-slate-50/70 dark:bg-slate-950/30">
         {isLoading ? (
-          <KnoxHubSkeleton showAnalytics={showAnalytics} />
+          <KnoxHubSkeleton />
         ) : (
           <>
             {/* TOP INTRO & SEARCH / FILTER TOOLBAR */}
@@ -296,9 +313,9 @@ export default function KnoxHubPage() {
 
               {/* Unified Action Controls */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
-                <div className="relative flex-1 sm:w-72">
+                <div className="relative flex-1 sm:w-80">
                   <Input
-                    placeholder="Filter by skill or student name..."
+                    placeholder="Filter by skill..."
                     value={searchQuery}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
@@ -320,20 +337,11 @@ export default function KnoxHubPage() {
                     </Button>
                   )}
                 </div>
-
-                <Button
-                  variant="outline"
-                  onClick={() => setShowAnalytics(!showAnalytics)}
-                  className="h-11 px-4 gap-2 rounded-xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:-translate-y-0.5 active:scale-[0.98] transition-all text-xs font-bold shrink-0 shadow-2xs"
-                >
-                  <BarChart3 className="size-4 text-blue-600 dark:text-blue-400" />
-                  {showAnalytics ? "Hide Supply & Demand" : "Show Supply & Demand"}
-                </Button>
               </div>
             </div>
 
-            {/* DATA ANALYTICS VISUALIZATION */}
-            {showAnalytics && !error && (
+            {/* DATA ANALYTICS VISUALIZATION (Primary discovery hub) */}
+            {!error && (
               <KnoxHubSupplyDemand
                 skillTrends={skillTrends}
                 matches={matches}
@@ -361,6 +369,24 @@ export default function KnoxHubPage() {
                   Configure My Skills
                 </Button>
               </div>
+            ) : !hasActiveDiscoveryFilter ? (
+              <div className="text-center py-12 px-6 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 space-y-2">
+                <h2 className="text-base font-black text-slate-900 dark:text-white">
+                  Select a skill above to view matching students
+                </h2>
+                <p className="text-slate-500 dark:text-slate-400 text-xs max-w-md mx-auto leading-relaxed">
+                  Student profiles stay hidden by default for privacy. Click any
+                  skill card in{" "}
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">
+                    Skill Supply &amp; Demand
+                  </span>{" "}
+                  or switch to{" "}
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">
+                    Compatible Matches
+                  </span>{" "}
+                  to view peers.
+                </p>
+              </div>
             ) : filteredMatches.length === 0 ? (
               <div className="text-center py-16 px-6 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 space-y-3">
                 <h2 className="text-lg font-black text-slate-900 dark:text-white">
@@ -381,7 +407,7 @@ export default function KnoxHubPage() {
                     }}
                     className="rounded-xl text-xs font-bold border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
-                    Show All Active Skills
+                    Reset Filters
                   </Button>
                 )}
               </div>
@@ -390,7 +416,7 @@ export default function KnoxHubPage() {
                 matches={filteredMatches}
                 onRequest={setSelectedMatch}
                 idPrefix="hub-matches"
-                mode={viewMode === "all" ? "hub" : "matches"}
+                mode={viewMode === "matches" ? "matches" : "hub"}
                 skillFilter={activeSkillFilter || searchQuery}
               />
             )}
@@ -493,7 +519,7 @@ export default function KnoxHubPage() {
   );
 }
 
-function KnoxHubSkeleton({ showAnalytics }: { showAnalytics: boolean }) {
+function KnoxHubSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading matches..." className="space-y-8 animate-pulse">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
@@ -503,71 +529,41 @@ function KnoxHubSkeleton({ showAnalytics }: { showAnalytics: boolean }) {
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
-          <div className="h-11 w-full sm:w-72 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800" />
-          <div className="h-11 w-full sm:w-44 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800" />
+          <div className="h-11 w-full sm:w-80 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800" />
         </div>
       </div>
 
-      {showAnalytics && (
-        <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
-            <div className="space-y-2">
-              <div className="h-4 w-36 rounded bg-slate-200/70 dark:bg-slate-800" />
-              <div className="h-5 w-64 rounded-lg bg-slate-200/80 dark:bg-slate-800" />
-              <div className="h-3.5 w-80 max-w-full rounded bg-slate-200/60 dark:bg-slate-800/70" />
-            </div>
-            <div className="flex items-center gap-5">
-              <div className="h-3.5 w-28 rounded bg-slate-200/70 dark:bg-slate-800" />
-              <div className="h-3.5 w-32 rounded bg-slate-200/70 dark:bg-slate-800" />
-            </div>
+      <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div className="space-y-2">
+            <div className="h-4 w-36 rounded bg-slate-200/70 dark:bg-slate-800" />
+            <div className="h-5 w-64 rounded-lg bg-slate-200/80 dark:bg-slate-800" />
+            <div className="h-3.5 w-80 max-w-full rounded bg-slate-200/60 dark:bg-slate-800/70" />
           </div>
+          <div className="flex items-center gap-5">
+            <div className="h-3.5 w-28 rounded bg-slate-200/70 dark:bg-slate-800" />
+            <div className="h-3.5 w-32 rounded bg-slate-200/70 dark:bg-slate-800" />
+          </div>
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5">
-            {Array.from({ length: 6 }).map((_, index) => (
-              <div
-                key={index}
-                className="p-3.5 rounded-2xl bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800 space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="h-3.5 w-28 rounded bg-slate-200/80 dark:bg-slate-700" />
-                  <div className="h-3 w-32 rounded bg-slate-200/60 dark:bg-slate-700/70" />
-                </div>
-                <div className="space-y-2">
-                  <div className="h-2.5 w-full rounded-full bg-slate-200/70 dark:bg-slate-700" />
-                  <div className="h-2.5 w-4/5 rounded-full bg-slate-200/70 dark:bg-slate-700" />
-                </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div
+              key={index}
+              className="p-3.5 rounded-2xl bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <div className="h-3.5 w-28 rounded bg-slate-200/80 dark:bg-slate-700" />
+                <div className="h-3 w-32 rounded bg-slate-200/60 dark:bg-slate-700/70" />
               </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {Array.from({ length: 6 }).map((_, index) => (
-          <div
-            key={index}
-            className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs space-y-4"
-          >
-            <div className="flex items-center gap-3">
-              <div className="size-11 rounded-full bg-slate-200/80 dark:bg-slate-800 shrink-0" />
-              <div className="space-y-1.5 flex-1">
-                <div className="h-4 w-32 rounded bg-slate-200/80 dark:bg-slate-800" />
-                <div className="h-3 w-20 rounded bg-slate-200/60 dark:bg-slate-800/70" />
+              <div className="space-y-2">
+                <div className="h-2.5 w-full rounded-full bg-slate-200/70 dark:bg-slate-700" />
+                <div className="h-2.5 w-4/5 rounded-full bg-slate-200/70 dark:bg-slate-700" />
               </div>
             </div>
-            <div className="space-y-2">
-              <div className="h-3 w-24 rounded bg-slate-200/70 dark:bg-slate-800" />
-              <div className="flex gap-1.5">
-                <div className="h-6 w-20 rounded-full bg-slate-200/60 dark:bg-slate-800/80" />
-                <div className="h-6 w-24 rounded-full bg-slate-200/60 dark:bg-slate-800/80" />
-              </div>
-            </div>
-            <div className="pt-2">
-              <div className="h-10 w-full rounded-xl bg-slate-200/70 dark:bg-slate-800" />
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

@@ -24,50 +24,104 @@ export interface PeerMatch {
   };
 }
 
-function getMatchedSkillBadge(
+function getSkillPills(
   peer: PeerMatch,
   rawQuery: string | null | undefined,
+  mode: "matches" | "hub",
 ) {
   const query = (rawQuery ?? "").trim().toLowerCase();
-  if (!query) return null;
 
-  const offeredMatches = (peer.offeredSkills ?? []).filter((s) =>
-    s.name?.toLowerCase().includes(query),
-  );
-  const wantedMatches = (peer.wantedSkills ?? []).filter((s) =>
-    s.name?.toLowerCase().includes(query),
-  );
+  if (query) {
+    const offeredSource =
+      mode === "matches"
+        ? (peer.matchingOfferedSkills ?? [])
+        : (peer.offeredSkills ?? []);
+    const wantedSource =
+      mode === "matches"
+        ? (peer.matchingWantedSkills ?? [])
+        : (peer.wantedSkills ?? []);
 
-  const totalMatches = offeredMatches.length + wantedMatches.length;
-  if (totalMatches === 0) return null;
+    const offeredMatches = offeredSource.filter((s) =>
+      s.name?.toLowerCase().includes(query),
+    );
+    const wantedMatches = wantedSource.filter((s) =>
+      s.name?.toLowerCase().includes(query),
+    );
 
-  if (offeredMatches.length > 0) {
-    return {
-      prefix: "Teaches",
-      skillName: offeredMatches[0].name,
-      extraCount: totalMatches - 1,
-      className:
-        "bg-blue-50/90 text-blue-700 border-blue-200/80 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/50",
-    };
+    const totalMatches = offeredMatches.length + wantedMatches.length;
+    if (totalMatches === 0) return [];
+
+    if (offeredMatches.length > 0) {
+      return [
+        {
+          prefix: "Teaches",
+          skillName: offeredMatches[0].name,
+          extraCount: totalMatches - 1,
+          className:
+            "bg-blue-50/90 text-blue-700 border-blue-200/80 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/50",
+        },
+      ];
+    }
+
+    return [
+      {
+        prefix: "Wants",
+        skillName: wantedMatches[0].name,
+        extraCount: totalMatches - 1,
+        className:
+          "bg-emerald-50/90 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/50",
+      },
+    ];
   }
 
-  return {
-    prefix: "Wants",
-    skillName: wantedMatches[0].name,
-    extraCount: totalMatches - 1,
-    className:
-      "bg-emerald-50/90 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/50",
-  };
+  // When Compatible Matches is toggled with no skill filter active, surface the mutual skills directly
+  if (mode === "matches") {
+    const pills: {
+      prefix: string;
+      skillName: string;
+      extraCount: number;
+      className: string;
+    }[] = [];
+
+    const mutualOffered = peer.matchingOfferedSkills ?? [];
+    const mutualWanted = peer.matchingWantedSkills ?? [];
+
+    if (mutualOffered.length > 0) {
+      pills.push({
+        prefix: "Teaches",
+        skillName: mutualOffered[0].name,
+        extraCount: mutualOffered.length - 1,
+        className:
+          "bg-blue-50/90 text-blue-700 border-blue-200/80 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/50",
+      });
+    }
+
+    if (mutualWanted.length > 0) {
+      pills.push({
+        prefix: "Wants",
+        skillName: mutualWanted[0].name,
+        extraCount: mutualWanted.length - 1,
+        className:
+          "bg-emerald-50/90 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/50",
+      });
+    }
+
+    return pills;
+  }
+
+  return [];
 }
 
 export function MatchCard({
   peer,
   onRequest,
   skillFilter,
+  mode = "matches",
 }: {
   peer: PeerMatch;
   onRequest: () => void;
   skillFilter?: string | null;
+  mode?: "matches" | "hub";
 }) {
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
@@ -76,7 +130,7 @@ export function MatchCard({
     (Boolean(peer.matchingOfferedSkills?.length) &&
       Boolean(peer.matchingWantedSkills?.length));
   const canRequestSwap = Boolean(isReciprocal && !peer.hasActiveSwap);
-  const matchedBadge = getMatchedSkillBadge(peer, skillFilter);
+  const skillPills = getSkillPills(peer, skillFilter, mode);
 
   const toggleExpanded = () => setExpanded((current) => !current);
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -129,22 +183,21 @@ export function MatchCard({
                   : `${peer.matchScore.toFixed(1)}% Match Score`}
               </span>
 
-              {matchedBadge && (
+              {skillPills.map((pill) => (
                 <span
-                  title={`${matchedBadge.prefix}: ${matchedBadge.skillName}`}
-                  className={`inline-flex max-w-[220px] items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${matchedBadge.className}`}
+                  key={`${pill.prefix}-${pill.skillName}`}
+                  title={`${pill.prefix}: ${pill.skillName}`}
+                  className={`inline-flex max-w-[220px] items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${pill.className}`}
                 >
-                  <span className="shrink-0 opacity-80">
-                    {matchedBadge.prefix}:
-                  </span>
-                  <span className="truncate">{matchedBadge.skillName}</span>
-                  {matchedBadge.extraCount > 0 && (
+                  <span className="shrink-0 opacity-80">{pill.prefix}:</span>
+                  <span className="truncate">{pill.skillName}</span>
+                  {pill.extraCount > 0 && (
                     <span className="shrink-0 opacity-75">
-                      +{matchedBadge.extraCount}
+                      +{pill.extraCount}
                     </span>
                   )}
                 </span>
-              )}
+              ))}
             </div>
           </div>
         </div>

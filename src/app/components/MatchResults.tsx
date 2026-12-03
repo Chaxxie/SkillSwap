@@ -52,6 +52,7 @@ export function MatchResults({
                 peer={peer}
                 onRequest={() => onRequest(peer)}
                 skillFilter={skillFilter}
+                mode={mode}
               />
             ))}
           </div>
@@ -76,6 +77,7 @@ export function MatchResults({
                 peer={peer}
                 onRequest={() => onRequest(peer)}
                 skillFilter={skillFilter}
+                mode={mode}
               />
             ))}
           </div>
