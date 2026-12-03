@@ -78,16 +78,16 @@ export default function KnoxHubPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Marketplace mode: "all" active student skills vs "matches" reciprocal only
+  
   const [viewMode, setViewMode] = useState<"all" | "matches">("all");
 
-  // Search & Filter State for the Hub Directory
+  
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSkillFilter, setActiveSkillFilter] = useState<string | null>(
     null,
   );
 
-  // Modal State
+
   const [selectedMatch, setSelectedMatch] = useState<any | null>(null);
   const [swapMessage, setSwapMessage] = useState(
     "Hi! I saw your listing on KnoxHub. Would you be interested in a bilateral skill swap?",
@@ -138,16 +138,12 @@ export default function KnoxHubPage() {
     fetchHubListings();
   }, [fetchHubListings]);
 
-  const reciprocalCount = useMemo(
-    () => matches.filter((peer) => peer.isReciprocal).length,
-    [matches],
-  );
 
   const hasActiveDiscoveryFilter = Boolean(
     activeSkillFilter || searchQuery.trim() || viewMode === "matches",
   );
 
-  // Filter hub cards by view mode, search query, or clicked Supply & Demand skill
+  
   const filteredMatches = useMemo(() => {
     const q = (activeSkillFilter || searchQuery).toLowerCase().trim();
 
@@ -156,7 +152,7 @@ export default function KnoxHubPage() {
         if (!peer.isReciprocal) return false;
         if (!q) return true;
 
-        // Only match against skills that are mutually compatible between you and this student
+        
         const mutualOfferedMatch = (peer.matchingOfferedSkills ?? []).some(
           (s: any) => s.name?.toLowerCase().includes(q),
         );
@@ -167,7 +163,7 @@ export default function KnoxHubPage() {
         return mutualOfferedMatch || mutualWantedMatch;
       }
 
-      // "All Active Skills" mode: match across any offered or wanted skill
+      
       if (!q) return true;
 
       const offeredMatch = (peer.offeredSkills ?? []).some((s: any) =>
@@ -229,7 +225,7 @@ export default function KnoxHubPage() {
 
   return (
     <div className="min-h-screen knoxite-surface text-slate-900 dark:text-slate-100 font-sans flex flex-col relative overflow-x-hidden transition-colors duration-200">
-      {/* 1. FLOATING GLASS HEADER */}
+      
       <div className="sticky top-4 z-30 px-4 sm:px-6">
         <header className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-5 py-3.5 rounded-2xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-xs">
           <div className="flex items-center gap-2.5">
@@ -271,21 +267,21 @@ export default function KnoxHubPage() {
         </header>
       </div>
 
-      {/* 2. MAIN HUB CONTENT */}
+      
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-8 pb-20 space-y-8 relative z-10 rounded-3xl bg-slate-50/70 dark:bg-slate-950/30">
         {isLoading ? (
           <KnoxHubSkeleton />
         ) : (
           <>
-            {/* TOP INTRO & SEARCH / FILTER TOOLBAR */}
+
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 rounded-3xl border border-slate-200/80 bg-white/80 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
               <div className="space-y-2.5">
                 <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
                   Explore Active Student Skills
                 </h1>
 
-                {/* Marketplace View Toggle */}
-                <div className="inline-flex items-center p-1 rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+ 
+                 <div className="inline-flex items-center p-1 rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                   <button
                     type="button"
                     onClick={() => setViewMode("all")}
@@ -295,7 +291,7 @@ export default function KnoxHubPage() {
                         : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
-                    All Active Skills ({matches.length})
+                    All Active Skills
                   </button>
                   <button
                     type="button"
@@ -306,12 +302,12 @@ export default function KnoxHubPage() {
                         : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
-                    Compatible Matches ({reciprocalCount})
+                    Compatible Matches
                   </button>
                 </div>
               </div>
 
-              {/* Unified Action Controls */}
+
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
                 <div className="relative flex-1 sm:w-80">
                   <Input

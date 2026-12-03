@@ -284,10 +284,10 @@ export default function MySkillsPage() {
                     </SelectTrigger>
                     <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100">
                       <SelectItem value="offer">
-                       Can Teach (Offer a skill)
+                        Can Teach (Offer a skill)
                       </SelectItem>
                       <SelectItem value="want">
-                       Want to Learn (Request a skill)
+                        Want to Learn (Request a skill)
                       </SelectItem>
                     </SelectContent>
                   </Select>
@@ -417,7 +417,7 @@ export default function MySkillsPage() {
                 </TabsList>
                 <Button
                   onClick={() => setIsAddSkillOpen(true)}
-                  className="h-11 shrink-0 rounded-xl bg-blue-600 px-7 sm:px-8 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-600/20 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/30 active:translate-y-0 active:scale-95" 
+                  className="h-11 shrink-0 rounded-xl bg-blue-600 px-7 sm:px-8 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-600/20 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/30 active:translate-y-0 active:scale-95"
                 >
                   + Add Skill
                 </Button>
@@ -452,8 +452,8 @@ export default function MySkillsPage() {
                     <span className="font-semibold text-slate-800 dark:text-slate-200">
                       Amateur:
                     </span>{" "}
-                    Basic multiple-choice assessment passed (demonstrates foundational
-                    familiarity, not formal certification).
+                    Basic multiple-choice assessment passed (demonstrates
+                    foundational familiarity, not formal certification).
                   </li>
                 </ul>
               </details>
@@ -579,10 +579,10 @@ function SkillCard({
     <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col justify-between">
       <div>
         <div
-          className={`px-5 py-2 flex items-center justify-between gap-2 ${
+          className={`px-5 py-2.5 flex items-center justify-between gap-2 border-b ${
             isBlue
-              ? "bg-blue-600 text-white"
-              : "bg-emerald-600 text-white"
+              ? "bg-blue-50/90 text-blue-800 border-blue-200/70 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800/60"
+              : "bg-emerald-50/90 text-emerald-800 border-emerald-200/70 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800/60"
           }`}
         >
           <span className="text-[11px] font-extrabold uppercase tracking-widest">
