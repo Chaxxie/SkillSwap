@@ -105,15 +105,12 @@ export function KnoxHubSupplyDemand({
   const [category, setCategory] = useState("");
   const [statusFilter, setStatusFilter] = useState<"" | SupplyStatusKey>("");
   const [search, setSearch] = useState("");
-  const [sort, setSort] = useState<
-    "active" | "needs_mentors" | "demand" | "supply" | "alphabetical"
-  >("active");
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Reset to page 1 whenever filters or sort order change
+  // Reset to page 1 whenever filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [category, statusFilter, search, sort]);
+  }, [category, statusFilter, search]);
 
   const analytics = useMemo(() => {
     const source: SkillTrendItem[] =
@@ -173,21 +170,6 @@ export function KnoxHubSupplyDemand({
       })
       .sort((a, b) => {
         const byName = a.name.localeCompare(b.name);
-        if (sort === "alphabetical") return byName;
-        if (sort === "needs_mentors") {
-          const aZero = a.offered === 0 && a.wanted > 0 ? 1 : 0;
-          const bZero = b.offered === 0 && b.wanted > 0 ? 1 : 0;
-          return (
-            bZero - aZero ||
-            b.wanted - b.offered - (a.wanted - a.offered) ||
-            b.wanted - a.wanted ||
-            byName
-          );
-        }
-        if (sort === "demand")
-          return b.wanted - a.wanted || b.total - a.total || byName;
-        if (sort === "supply")
-          return b.offered - a.offered || b.total - a.total || byName;
         return b.total - a.total || b.wanted - a.wanted || byName;
       });
 
@@ -204,7 +186,7 @@ export function KnoxHubSupplyDemand({
       rangeStart: filtered.length === 0 ? 0 : startIndex + 1,
       rangeEnd: Math.min(startIndex + CARDS_PER_PAGE, filtered.length),
     };
-  }, [skillTrends, matches, category, statusFilter, search, sort, currentPage]);
+  }, [skillTrends, matches, category, statusFilter, search, currentPage]);
 
   const visiblePages = useMemo(
     () => getVisiblePages(analytics.safePage, analytics.totalPages),
@@ -266,8 +248,8 @@ export function KnoxHubSupplyDemand({
         </div>
       </div>
 
-      {/* 4-Column Filter & Sort Controls */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* 3-Column Filter Controls */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <label className="space-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
           <span>Category</span>
           <select
@@ -308,21 +290,6 @@ export function KnoxHubSupplyDemand({
             onChange={(e) => setSearch(e.target.value)}
             className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 px-3 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-2 focus:outline-blue-600"
           />
-        </label>
-
-        <label className="space-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
-          <span>Sort by</span>
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as any)}
-            className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 px-3 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-2 focus:outline-blue-600"
-          >
-            <option value="active">Most Active</option>
-            <option value="needs_mentors">Needs Mentors First</option>
-            <option value="demand">Highest Demand</option>
-            <option value="supply">Most Mentors</option>
-            <option value="alphabetical">Alphabetical (A–Z)</option>
-          </select>
         </label>
       </div>
 
