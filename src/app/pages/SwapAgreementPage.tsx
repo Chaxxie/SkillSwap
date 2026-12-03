@@ -1,4 +1,3 @@
-import { schedulableSessionNumbers } from "@/app/lib/sessionScheduling";
 import { PageSkeleton } from "@/app/components/PageSkeleton";
 import { ExchangeSummary } from "@/app/components/ExchangeSummary";
 import { api } from "@/app/lib/api";
@@ -69,17 +68,21 @@ export default function SwapAgreementPage() {
   const cameFromChat = searchParams.get("from") === "chat";
   const partnerIdParam = searchParams.get("partnerId");
 
+  const getChatUrl = () => {
+    if (!swap) return "/chat";
+    const partnerId =
+      partnerIdParam ||
+      (swap.requesterId === swap.me?.id
+        ? swap.receiver?.id
+        : swap.requester?.id);
+    return partnerId
+      ? `/chat?partnerId=${encodeURIComponent(partnerId)}&swapId=${encodeURIComponent(swap.id)}`
+      : `/chat?swapId=${encodeURIComponent(swap.id)}`;
+  };
+
   const handleReturnFromReadOnly = () => {
     if (cameFromChat && swap) {
-      const partnerId =
-        partnerIdParam ||
-        (swap.requesterId === swap.me?.id
-          ? swap.receiver?.id
-          : swap.requester?.id);
-      const query = partnerId
-        ? `?partnerId=${encodeURIComponent(partnerId)}&swapId=${encodeURIComponent(swap.id)}`
-        : `?swapId=${encodeURIComponent(swap.id)}`;
-      navigate(`/chat${query}`);
+      navigate(getChatUrl());
       return;
     }
     navigate(swap ? `/swap-details/${swap.id}` : "/dashboard");
@@ -185,7 +188,7 @@ export default function SwapAgreementPage() {
         open: true,
         confirmed: isConfirmed,
         message: isConfirmed
-          ? "Both you and your partner have signed the swap agreement. You can now schedule your sessions."
+          ? "Both you and your partner have signed the swap agreement. You can now coordinate and track your exchange in Chat."
           : "Waiting for the other user to sign the agreement.",
       });
     } catch (e) {
@@ -240,11 +243,11 @@ export default function SwapAgreementPage() {
             <Button
               onClick={() => {
                 setSignedPopup((prev) => ({ ...prev, open: false }));
-                navigate(`/calendar?swapId=${swap.id}`);
+                navigate(getChatUrl());
               }}
               className={`flex-1 h-11 rounded-xl ${primaryButtonClass} text-xs font-bold shadow-sm shadow-blue-600/20`}
             >
-              Schedule Sessions
+              Go to Chat
             </Button>
           ) : (
             <Button
@@ -300,7 +303,7 @@ export default function SwapAgreementPage() {
                     className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-100"
                   >
                     {swap.status === "CONFIRMED"
-                      ? "Agreement confirmed. Your exchange is still in progress; these terms are read-only."
+                      ? "Agreement confirmed. Your exchange is active—head to Chat to coordinate your sessions."
                       : swap.status === "COMPLETED"
                         ? "Exchange completed. Your agreement and approvals are kept for your records."
                         : swap.status === "CANCELLED"
@@ -311,21 +314,17 @@ export default function SwapAgreementPage() {
                     <div className="flex flex-wrap gap-3">
                       <Button
                         className={primaryButtonClass}
-                        onClick={() => navigate(`/calendar?swapId=${swap.id}`)}
+                        onClick={() => navigate(getChatUrl())}
                       >
-                        {schedulableSessionNumbers(swap).length
-                          ? "Schedule Sessions"
-                          : "View Sessions"}
+                        Open Chat
                       </Button>
-                      {schedulableSessionNumbers(swap).length > 0 && (
-                        <Button
-                          variant="outline"
-                          className={secondaryButtonClass}
-                          onClick={() => navigate(`/swap-details/${swap.id}`)}
-                        >
-                          Schedule Later
-                        </Button>
-                      )}
+                      <Button
+                        variant="outline"
+                        className={secondaryButtonClass}
+                        onClick={() => navigate(`/swap-details/${swap.id}`)}
+                      >
+                        View Swap Tracking
+                      </Button>
                     </div>
                   )}
                   <section
@@ -570,9 +569,8 @@ export default function SwapAgreementPage() {
                 Session Plan
               </CardTitle>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Agree on how many sessions to complete. Dates and times are
-                optional now; schedule individual sessions later in the
-                calendar.
+                Agree on how many sessions you plan to complete together. You can
+                coordinate exact dates and times directly in Chat.
               </p>
             </CardHeader>
             <CardContent className="pt-6 space-y-4">
@@ -663,8 +661,8 @@ export default function SwapAgreementPage() {
               {swap.duration != null && (
                 <p className="text-sm text-slate-600 dark:text-slate-300">
                   These pending terms previously used fixed hours. Approving
-                  this session plan replaces that requirement with individually
-                  scheduled times and clears earlier approvals.
+                  this session plan replaces that requirement and clears earlier
+                  approvals.
                 </p>
               )}
             </CardContent>
