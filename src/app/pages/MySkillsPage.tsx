@@ -577,14 +577,20 @@ function SkillCard({
   const navigate = useNavigate();
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 transition-colors flex flex-col justify-between gap-4">
+    <div
+      className={`rounded-2xl border p-4 shadow-2xs transition-colors flex flex-col justify-between gap-4 ${
+        isBlue
+          ? "border-[#BDE0FE] bg-[#D1E8FC]/55 hover:bg-[#D1E8FC]/80 dark:border-blue-800/60 dark:bg-blue-950/35 dark:hover:bg-blue-950/55"
+          : "border-[#B7D29A] bg-[#CFE8B6]/55 hover:bg-[#CFE8B6]/80 dark:border-emerald-800/60 dark:bg-emerald-950/35 dark:hover:bg-emerald-950/55"
+      }`}
+    >
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <span
-            className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+            className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-white/90 dark:bg-slate-900/80 ${
               isBlue
-                ? "border-blue-200/80 bg-blue-50/90 text-blue-800 dark:border-blue-800/60 dark:bg-blue-950/60 dark:text-blue-200"
-                : "border-emerald-200/80 bg-emerald-50/90 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-200"
+                ? "border-[#BDE0FE] text-blue-800 dark:border-blue-800/60 dark:text-blue-200"
+                : "border-[#B7D29A] text-emerald-800 dark:border-emerald-800/60 dark:text-emerald-200"
             }`}
           >
             {skill.category}
@@ -596,7 +602,7 @@ function SkillCard({
               variant="ghost"
               size="icon"
               onClick={onDelete}
-              className="size-8 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors rounded-lg shrink-0"
+              className="size-8 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-white/70 dark:hover:bg-rose-950/30 transition-colors rounded-lg shrink-0"
               title="Remove Skill"
               aria-label={`Remove ${skill.name}`}
             >
@@ -611,13 +617,13 @@ function SkillCard({
       </div>
 
       {isBlue && (
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-blue-900/10 dark:border-slate-800/80">
           {skill.tier === "NOT_ASSESSED" &&
           (skill.activeBasicAttemptId || skill.basicAvailable) ? (
             <Button
               size="sm"
               variant="outline"
-              className={`rounded-lg ${secondaryButtonClass}`}
+              className={`rounded-lg bg-white/85 hover:bg-white ${secondaryButtonClass}`}
               onClick={() =>
                 navigate(
                   skill.activeBasicAttemptId
@@ -632,7 +638,7 @@ function SkillCard({
             </Button>
           ) : (
             skill.tier === "NOT_ASSESSED" && (
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+              <span className="text-xs text-slate-600 dark:text-slate-400">
                 Assessment Unavailable
               </span>
             )
@@ -641,7 +647,7 @@ function SkillCard({
             type="button"
             size="sm"
             variant="outline"
-            className={`rounded-lg ${secondaryButtonClass}`}
+            className={`rounded-lg bg-white/85 hover:bg-white ${secondaryButtonClass}`}
             onClick={() =>
               navigate(`/assessments/offerings/${skill.offeringId}`)
             }

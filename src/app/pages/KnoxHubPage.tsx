@@ -78,15 +78,10 @@ export default function KnoxHubPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  
   const [viewMode, setViewMode] = useState<"all" | "matches">("all");
-
-  
-  const [searchQuery, setSearchQuery] = useState("");
   const [activeSkillFilter, setActiveSkillFilter] = useState<string | null>(
     null,
   );
-
 
   const [selectedMatch, setSelectedMatch] = useState<any | null>(null);
   const [swapMessage, setSwapMessage] = useState(
@@ -138,21 +133,18 @@ export default function KnoxHubPage() {
     fetchHubListings();
   }, [fetchHubListings]);
 
-
   const hasActiveDiscoveryFilter = Boolean(
-    activeSkillFilter || searchQuery.trim() || viewMode === "matches",
+    activeSkillFilter || viewMode === "matches",
   );
 
-  
   const filteredMatches = useMemo(() => {
-    const q = (activeSkillFilter || searchQuery).toLowerCase().trim();
+    const q = (activeSkillFilter || "").toLowerCase().trim();
 
     return matches.filter((peer) => {
       if (viewMode === "matches") {
         if (!peer.isReciprocal) return false;
         if (!q) return true;
 
-        
         const mutualOfferedMatch = (peer.matchingOfferedSkills ?? []).some(
           (s: any) => s.name?.toLowerCase().includes(q),
         );
@@ -163,7 +155,6 @@ export default function KnoxHubPage() {
         return mutualOfferedMatch || mutualWantedMatch;
       }
 
-      
       if (!q) return true;
 
       const offeredMatch = (peer.offeredSkills ?? []).some((s: any) =>
@@ -175,7 +166,7 @@ export default function KnoxHubPage() {
 
       return offeredMatch || wantedMatch;
     });
-  }, [matches, viewMode, searchQuery, activeSkillFilter]);
+  }, [matches, viewMode, activeSkillFilter]);
 
   const handleSubmitSwapRequest = async () => {
     if (!selectedMatch) return;
@@ -225,7 +216,6 @@ export default function KnoxHubPage() {
 
   return (
     <div className="min-h-screen knoxite-surface text-slate-900 dark:text-slate-100 font-sans flex flex-col relative overflow-x-hidden transition-colors duration-200">
-      
       <div className="sticky top-4 z-30 px-4 sm:px-6">
         <header className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-5 py-3.5 rounded-2xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-xs">
           <div className="flex items-center gap-2.5">
@@ -267,74 +257,14 @@ export default function KnoxHubPage() {
         </header>
       </div>
 
-      
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-8 pb-20 space-y-8 relative z-10 rounded-3xl bg-slate-50/70 dark:bg-slate-950/30">
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-8 pb-20 space-y-7 relative z-10">
         {isLoading ? (
           <KnoxHubSkeleton />
         ) : (
           <>
-
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 rounded-3xl border border-slate-200/80 bg-white/80 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
-              <div className="space-y-2.5">
-                <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-                  Explore Active Student Skills
-                </h1>
-
- 
-                 <div className="inline-flex items-center p-1 rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                  <button
-                    type="button"
-                    onClick={() => setViewMode("all")}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      viewMode === "all"
-                        ? "bg-blue-600 text-white shadow-sm"
-                        : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                    }`}
-                  >
-                    All Active Skills
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode("matches")}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      viewMode === "matches"
-                        ? "bg-blue-600 text-white shadow-sm"
-                        : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                    }`}
-                  >
-                    Compatible Matches
-                  </button>
-                </div>
-              </div>
-
-
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
-                <div className="relative flex-1 sm:w-80">
-                  <Input
-                    placeholder="Filter by skill..."
-                    value={searchQuery}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
-                      setActiveSkillFilter(null);
-                    }}
-                    className="h-11 rounded-xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-sm shadow-2xs focus-visible:ring-blue-600"
-                  />
-                  {(searchQuery || activeSkillFilter) && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setSearchQuery("");
-                        setActiveSkillFilter(null);
-                      }}
-                      className="absolute right-1 top-1 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 px-2 h-9 rounded-lg"
-                    >
-                      Reset
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
+              Explore Active Student Skills
+            </h1>
 
             {/* DATA ANALYTICS VISUALIZATION (Primary discovery hub) */}
             {!error && (
@@ -343,6 +273,8 @@ export default function KnoxHubPage() {
                 matches={matches}
                 activeSkillFilter={activeSkillFilter}
                 onSelectSkill={setActiveSkillFilter}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
               />
             )}
 
@@ -392,12 +324,11 @@ export default function KnoxHubPage() {
                   Try clearing your search filter, switching tabs, or adding more
                   skills to your profile.
                 </p>
-                {(searchQuery || activeSkillFilter || viewMode !== "all") && (
+                {(activeSkillFilter || viewMode !== "all") && (
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => {
-                      setSearchQuery("");
                       setActiveSkillFilter(null);
                       setViewMode("all");
                     }}
@@ -413,7 +344,7 @@ export default function KnoxHubPage() {
                 onRequest={setSelectedMatch}
                 idPrefix="hub-matches"
                 mode={viewMode === "matches" ? "matches" : "hub"}
-                skillFilter={activeSkillFilter || searchQuery}
+                skillFilter={activeSkillFilter || ""}
               />
             )}
 
@@ -518,16 +449,7 @@ export default function KnoxHubPage() {
 function KnoxHubSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading matches..." className="space-y-8 animate-pulse">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-        <div className="space-y-2">
-          <div className="h-9 w-72 sm:w-80 rounded-xl bg-slate-200/80 dark:bg-slate-800" />
-          <div className="h-4 w-full max-w-xl rounded-lg bg-slate-200/60 dark:bg-slate-800/70" />
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
-          <div className="h-11 w-full sm:w-80 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800" />
-        </div>
-      </div>
+      <div className="h-9 w-72 sm:w-80 rounded-xl bg-slate-200/80 dark:bg-slate-800" />
 
       <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">

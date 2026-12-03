@@ -17,6 +17,12 @@ const SKILL_CATEGORIES = [
   "other",
 ] as const;
 
+type SupplyStatusKey =
+  | "needs_mentors"
+  | "high_demand"
+  | "mentors_available"
+  | "balanced";
+
 const CARDS_PER_PAGE = 9;
 
 export interface SkillTrendItem {
@@ -33,34 +39,48 @@ interface KnoxHubSupplyDemandProps {
   matches: any[];
   activeSkillFilter: string | null;
   onSelectSkill: (skillName: string | null) => void;
+  viewMode: "all" | "matches";
+  onViewModeChange: (mode: "all" | "matches") => void;
 }
 
 function getSupplyDemandStatus(offered: number, wanted: number) {
   if (offered === 0 && wanted > 0) {
     return {
+      key: "needs_mentors" as SupplyStatusKey,
       label: "Needs Mentors",
-      className:
-        "bg-amber-50/90 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/50",
+      badgeClassName:
+        "bg-white/90 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-300/90 dark:border-amber-800/60",
+      cardClassName:
+        "bg-[#F4D7B8]/40 dark:bg-amber-950/25 border-amber-200/90 dark:border-amber-800/50 hover:bg-[#F4D7B8]/65 dark:hover:bg-amber-950/40",
     };
   }
   if (wanted > offered) {
     return {
+      key: "high_demand" as SupplyStatusKey,
       label: "High Demand",
-      className:
-        "bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/50",
+      badgeClassName:
+        "bg-white/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-[#B7D29A] dark:border-emerald-800/60",
+      cardClassName:
+        "bg-[#CFE8B6]/45 dark:bg-emerald-950/25 border-[#B7D29A] dark:border-emerald-800/50 hover:bg-[#CFE8B6]/70 dark:hover:bg-emerald-950/40",
     };
   }
   if (offered > wanted) {
     return {
+      key: "mentors_available" as SupplyStatusKey,
       label: "Mentors Available",
-      className:
-        "bg-blue-50/90 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200/80 dark:border-blue-800/50",
+      badgeClassName:
+        "bg-white/90 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border-[#BDE0FE] dark:border-blue-800/60",
+      cardClassName:
+        "bg-[#D1E8FC]/45 dark:bg-blue-950/25 border-[#BDE0FE] dark:border-blue-800/50 hover:bg-[#D1E8FC]/70 dark:hover:bg-blue-950/40",
     };
   }
   return {
+    key: "balanced" as SupplyStatusKey,
     label: "Balanced",
-    className:
+    badgeClassName:
       "bg-slate-100/90 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700",
+    cardClassName:
+      "bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700",
   };
 }
 
@@ -79,18 +99,21 @@ export function KnoxHubSupplyDemand({
   matches,
   activeSkillFilter,
   onSelectSkill,
+  viewMode,
+  onViewModeChange,
 }: KnoxHubSupplyDemandProps) {
   const [category, setCategory] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"" | SupplyStatusKey>("");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<
-    "active" | "demand" | "supply" | "alphabetical"
+    "active" | "needs_mentors" | "demand" | "supply" | "alphabetical"
   >("active");
   const [currentPage, setCurrentPage] = useState(1);
 
   // Reset to page 1 whenever filters or sort order change
   useEffect(() => {
     setCurrentPage(1);
-  }, [category, search, sort]);
+  }, [category, statusFilter, search, sort]);
 
   const analytics = useMemo(() => {
     const source: SkillTrendItem[] =
@@ -139,13 +162,28 @@ export function KnoxHubSupplyDemand({
 
     const filtered = source
       .filter((item) => {
+        if (item.offered <= 0 && item.wanted <= 0) return false;
         if (category && item.category !== category) return false;
+        if (statusFilter) {
+          const itemStatus = getSupplyDemandStatus(item.offered, item.wanted);
+          if (itemStatus.key !== statusFilter) return false;
+        }
         if (query && !item.name.toLowerCase().includes(query)) return false;
-        return item.offered > 0 || item.wanted > 0;
+        return true;
       })
       .sort((a, b) => {
         const byName = a.name.localeCompare(b.name);
         if (sort === "alphabetical") return byName;
+        if (sort === "needs_mentors") {
+          const aZero = a.offered === 0 && a.wanted > 0 ? 1 : 0;
+          const bZero = b.offered === 0 && b.wanted > 0 ? 1 : 0;
+          return (
+            bZero - aZero ||
+            b.wanted - b.offered - (a.wanted - a.offered) ||
+            b.wanted - a.wanted ||
+            byName
+          );
+        }
         if (sort === "demand")
           return b.wanted - a.wanted || b.total - a.total || byName;
         if (sort === "supply")
@@ -166,40 +204,70 @@ export function KnoxHubSupplyDemand({
       rangeStart: filtered.length === 0 ? 0 : startIndex + 1,
       rangeEnd: Math.min(startIndex + CARDS_PER_PAGE, filtered.length),
     };
-  }, [skillTrends, matches, category, search, sort, currentPage]);
+  }, [skillTrends, matches, category, statusFilter, search, sort, currentPage]);
 
   const visiblePages = useMemo(
     () => getVisiblePages(analytics.safePage, analytics.totalPages),
     [analytics.safePage, analytics.totalPages],
   );
 
+  const hasActiveFilters = Boolean(category || statusFilter || search);
+
   return (
     <section
       aria-label="Skill Supply and Demand"
       className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-5"
     >
-      <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
-        {activeSkillFilter && (
-          <div className="mb-1.5">
-            <button
-              type="button"
-              onClick={() => onSelectSkill(null)}
-              className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 hover:bg-blue-100 transition-colors cursor-pointer"
-            >
-              Filtered directory by: {activeSkillFilter} ×
-            </button>
-          </div>
-        )}
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-          Skill Supply & Demand
-        </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          Click any skill card to filter matching student profiles below.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div>
+          {activeSkillFilter && (
+            <div className="mb-1.5">
+              <button
+                type="button"
+                onClick={() => onSelectSkill(null)}
+                className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 hover:bg-blue-100 transition-colors cursor-pointer"
+              >
+                Filtered directory by: {activeSkillFilter} ×
+              </button>
+            </div>
+          )}
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            Skill Supply & Demand
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Click any skill card to filter matching student profiles below.
+          </p>
+        </div>
+
+        {/* Relocated View Mode Toggles */}
+        <div className="inline-flex w-fit items-center p-1 rounded-xl border border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-800/70 shrink-0">
+          <button
+            type="button"
+            onClick={() => onViewModeChange("all")}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              viewMode === "all"
+                ? "bg-blue-600 text-white shadow-xs"
+                : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            All Active Skills
+          </button>
+          <button
+            type="button"
+            onClick={() => onViewModeChange("matches")}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              viewMode === "matches"
+                ? "bg-blue-600 text-white shadow-xs"
+                : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            Compatible Matches
+          </button>
+        </div>
       </div>
 
-      {/* 3-Column Filter & Sort Controls */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {/* 4-Column Filter & Sort Controls */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <label className="space-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
           <span>Category</span>
           <select
@@ -213,6 +281,21 @@ export function KnoxHubSupplyDemand({
                 {c[0].toUpperCase() + c.slice(1)}
               </option>
             ))}
+          </select>
+        </label>
+
+        <label className="space-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <span>Supply status</span>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as any)}
+            className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 px-3 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-2 focus:outline-blue-600"
+          >
+            <option value="">All Statuses</option>
+            <option value="mentors_available">Mentors Available</option>
+            <option value="needs_mentors">Needs Mentors</option>
+            <option value="high_demand">High Demand</option>
+            <option value="balanced">Balanced</option>
           </select>
         </label>
 
@@ -235,6 +318,7 @@ export function KnoxHubSupplyDemand({
             className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 px-3 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-2 focus:outline-blue-600"
           >
             <option value="active">Most Active</option>
+            <option value="needs_mentors">Needs Mentors First</option>
             <option value="demand">Highest Demand</option>
             <option value="supply">Most Mentors</option>
             <option value="alphabetical">Alphabetical (A–Z)</option>
@@ -242,7 +326,7 @@ export function KnoxHubSupplyDemand({
         </label>
       </div>
 
-      {/* Pagination Bar & Status Line (right below Category) */}
+      {/* Pagination Bar & Status Line */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           {analytics.totalPages > 1 && (
@@ -308,11 +392,12 @@ export function KnoxHubSupplyDemand({
           </p>
         </div>
 
-        {(category || search) && (
+        {hasActiveFilters && (
           <button
             type="button"
             onClick={() => {
               setCategory("");
+              setStatusFilter("");
               setSearch("");
             }}
             className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
@@ -338,10 +423,10 @@ export function KnoxHubSupplyDemand({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => onSelectSkill(isSelected ? null : item.name)}
-                className={`text-left p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-3 ${
+                className={`text-left p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-3 shadow-2xs ${
                   isSelected
-                    ? "bg-blue-50/60 dark:bg-blue-950/40 border-blue-400 dark:border-blue-500/60 ring-2 ring-blue-500/20"
-                    : "bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700 hover:-translate-y-0.5 shadow-2xs"
+                    ? "bg-[#D1E8FC]/80 dark:bg-blue-950/50 border-blue-500 dark:border-blue-400 ring-2 ring-blue-500/25"
+                    : `${status.cardClassName} hover:-translate-y-0.5`
                 }`}
               >
                 {/* Header: Skill Name + Category + Status Badge */}
@@ -351,23 +436,23 @@ export function KnoxHubSupplyDemand({
                       {item.name}
                     </span>
                     <span
-                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${status.className}`}
+                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${status.badgeClassName}`}
                     >
                       {status.label}
                     </span>
                   </div>
-                  <span className="inline-block rounded-md bg-slate-200/70 dark:bg-slate-700/80 px-2 py-0.5 text-[10px] font-semibold capitalize text-slate-600 dark:text-slate-300">
+                  <span className="inline-block rounded-md bg-white/80 dark:bg-slate-800/80 px-2 py-0.5 text-[10px] font-semibold capitalize text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70">
                     {item.category}
                   </span>
                 </div>
 
                 {/* Footer: Clean Mentor & Learner Pill Counters */}
-                <div className="flex items-center gap-2 pt-1 border-t border-slate-200/60 dark:border-slate-700/60">
+                <div className="flex items-center gap-2 pt-2 border-t border-slate-900/10 dark:border-slate-700/60">
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                       item.offered > 0
-                        ? "bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300"
-                        : "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500"
+                        ? "bg-white/90 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300"
+                        : "bg-white/50 dark:bg-slate-800/70 text-slate-400 dark:text-slate-500"
                     }`}
                   >
                     <GraduationCap className="size-3.5 shrink-0" />
@@ -377,8 +462,8 @@ export function KnoxHubSupplyDemand({
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                       item.wanted > 0
-                        ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300"
-                        : "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500"
+                        ? "bg-white/90 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"
+                        : "bg-white/50 dark:bg-slate-800/70 text-slate-400 dark:text-slate-500"
                     }`}
                   >
                     <BookOpen className="size-3.5 shrink-0" />
